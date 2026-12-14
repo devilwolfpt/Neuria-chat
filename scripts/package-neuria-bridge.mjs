@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -11,8 +11,15 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const packageSource = path.join(repoRoot, 'server', 'downloadable-bridge');
 const providerSource = path.join(repoRoot, 'server', 'cloud-providers');
 const outputDirectory = path.join(repoRoot, 'static', 'downloads', 'bridge');
-const outputArchive = path.join(outputDirectory, 'neuria-bridge-windows.zip');
+const outputExecutable = path.join(outputDirectory, 'Neuria-Bridge.exe');
+const launcherProject = path.join(
+	repoRoot,
+	'server',
+	'bridge-launcher',
+	'NeuriaBridgeLauncher.csproj'
+);
 const stageDirectory = await mkdtemp(path.join(tmpdir(), 'neuria-bridge-package-'));
+const buildDirectory = await mkdtemp(path.join(tmpdir(), 'neuria-bridge-executable-'));
 
 async function copyPackageFile(name, destination = name) {
 	const contents = await readFile(path.join(packageSource, name));
@@ -46,9 +53,7 @@ try {
 	for (const name of [
 		'package.json',
 		'README.txt',
-		'Start-Neuria-Bridge.bat',
 		'Start-Neuria-Bridge.ps1',
-		'Stop-Neuria-Bridge.bat',
 		'Stop-Neuria-Bridge.ps1'
 	]) {
 		await copyPackageFile(name);
@@ -122,11 +127,45 @@ try {
 		cwd: stageDirectory
 	});
 
+	await rm(path.join(stageDirectory, 'server', 'cloud-server-download.test.mjs'));
+	await rm(path.join(stageDirectory, 'package.json'));
+	await rm(path.join(stageDirectory, 'package-lock.json'), { force: true });
+
 	const archiveFiles = await collectFiles(stageDirectory);
-	const zip = zipSync(archiveFiles, { level: 6 });
+	const bridgeArchive = zipSync(archiveFiles, { level: 6 });
+	const bridgeArchivePath = path.join(buildDirectory, 'bridge-package.zip');
+	const publishDirectory = path.join(buildDirectory, 'publish');
+	await writeFile(bridgeArchivePath, bridgeArchive);
+	run(
+		'dotnet',
+		[
+			'publish',
+			launcherProject,
+			'--configuration',
+			'Release',
+			'--runtime',
+			'win-x64',
+			'--self-contained',
+			'true',
+			'--output',
+			publishDirectory,
+			`-p:BridgePackagePath=${bridgeArchivePath}`
+		],
+		{ cwd: repoRoot }
+	);
+
+	const publishedExecutable = path.join(publishDirectory, 'NeuriaBridgeLauncher.exe');
+	if (!existsSync(publishedExecutable)) {
+		throw new Error('O executável Windows não foi criado pelo dotnet publish.');
+	}
+
 	await mkdir(outputDirectory, { recursive: true });
-	await writeFile(outputArchive, zip);
-	console.log(`Ponte Windows criada: ${outputArchive} (${zip.byteLength} bytes)`);
+	await copyFile(publishedExecutable, outputExecutable);
+	const executableStats = await stat(outputExecutable);
+	console.log(
+		`Executável da Ponte Neuria criado: ${outputExecutable} (${executableStats.size} bytes)`
+	);
 } finally {
 	await rm(stageDirectory, { recursive: true, force: true });
+	await rm(buildDirectory, { recursive: true, force: true });
 }

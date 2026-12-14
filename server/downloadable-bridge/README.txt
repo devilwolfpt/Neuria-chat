@@ -1,29 +1,30 @@
 PONTE NEURIA PARA WINDOWS
-========================
+=========================
 
-Este arquivo contém apenas a ponte cloud da Neuria. Não inclui a interface,
-os ficheiros-fonte do site, modelos locais, Ollama, GGUF ou OpenCode.
+Este executável contém apenas os componentes locais da ponte cloud da Neuria.
+Não inclui a interface nem o restante projeto do site.
 
 INSTALAÇÃO E ARRANQUE
 ---------------------
-1. Descarrega e extrai o ZIP para uma pasta normal do teu PC.
-2. Faz duplo clique em Start-Neuria-Bridge.bat.
-3. Volta ao site Neuria e liga a ponte local.
+1. Abre Neuria-Bridge.exe com duplo clique.
+2. Volta ao site Neuria e clica em Permitir & Ligar Ponte.
+3. Para parar a ponte, abre novamente Neuria-Bridge.exe.
 
 A ponte inicia em segundo plano em http://127.0.0.1:5174. A janela do terminal
-não precisa de ficar aberta. O arquivo inclui um runtime Node.js portátil.
-Para desligar a ponte, faz duplo clique em Stop-Neuria-Bridge.bat.
+não precisa de ficar aberta. Os componentes necessários são extraídos para a
+pasta local de dados da aplicação do utilizador.
 
 Chrome ou Edge instalado é necessário para Gemini Web e ChatGPT Web. Copilot
 pode funcionar sem esses browsers.
+
+O executável simplifica a instalação, mas não impede engenharia reversa nem
+protege totalmente o código extraído. Como não está assinado digitalmente, o
+Windows poderá mostrar um aviso de segurança.
 
 NOTAS DE PRIVACIDADE
 --------------------
 - A ponte corre no teu próprio PC e só escuta em 127.0.0.1 (localhost).
 - O tráfego de conversas dos modelos cloud vai para os respetivos fornecedores.
-- A ponte não inclui nem publica o código-fonte do site Neuria.
+- A ponte não inclui o código-fonte do site Neuria.
 - O processo termina quando desligas a ponte, fechas sessão no Windows ou
   desligas o PC.
-
-Se o Windows bloquear os ficheiros por terem sido descarregados da Internet,
-confirma que o ZIP veio do site oficial da Neuria antes de permitir a execução.

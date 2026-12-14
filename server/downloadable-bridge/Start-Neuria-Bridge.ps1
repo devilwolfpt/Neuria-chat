@@ -5,7 +5,7 @@ $nodePath = Join-Path $root 'node.exe'
 if (-not (Test-Path $nodePath)) {
 	$systemNode = Get-Command node.exe -ErrorAction SilentlyContinue
 	if (-not $systemNode) {
-		throw 'O runtime Node.js não está no arquivo. Descarrega novamente o ZIP oficial da Ponte Neuria.'
+		throw 'O runtime Node.js não está no pacote. Descarrega novamente o Neuria-Bridge.exe oficial.'
 	}
 	$nodePath = $systemNode.Source
 }
@@ -19,7 +19,7 @@ if ([int]$Matches[1] -lt 20) {
 }
 if (-not (Test-Path (Join-Path $root 'node_modules\cheerio\package.json')) -or
 	-not (Test-Path (Join-Path $root 'node_modules\playwright-core\package.json'))) {
-	throw 'O pacote está incompleto. Descarrega novamente o arquivo oficial da Ponte Neuria.'
+	throw 'O pacote está incompleto. Descarrega novamente o Neuria-Bridge.exe oficial.'
 }
 
 $baseUrl = 'http://127.0.0.1:5174'
@@ -93,4 +93,4 @@ if (-not ($browserPaths | Where-Object { $_ -and (Test-Path $_) })) {
 }
 
 Write-Host 'Ponte Neuria iniciada em segundo plano: http://127.0.0.1:5174'
-Write-Host 'Já podes voltar ao site. Para desligar, executa Stop-Neuria-Bridge.bat.'
+Write-Host 'Já podes voltar ao site. Para desligar, executa novamente Neuria-Bridge.exe.'

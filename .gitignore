@@ -50,4 +50,7 @@ npm-debug.log*
 modelos/*.gguf
 
 server/node_modules/
+server/bridge-launcher/bin/
+server/bridge-launcher/obj/
+static/downloads/bridge/Neuria-Bridge.exe
 
