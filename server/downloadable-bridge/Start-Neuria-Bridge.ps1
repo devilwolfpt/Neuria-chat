@@ -55,31 +55,6 @@ $process = Start-Process -FilePath $nodePath `
 	-RedirectStandardError $errorLog
 Set-Content -Path $pidFile -Value $process.Id -NoNewline
 
-$ready = $false
-for ($attempt = 0; $attempt -lt 20; $attempt++) {
-	Start-Sleep -Seconds 1
-	$process.Refresh()
-	if ($process.HasExited) { break }
-	try {
-		$health = Invoke-RestMethod -Uri "$baseUrl/health" -TimeoutSec 2
-		if ($health.status -eq 'ok') {
-			$ready = $true
-			break
-		}
-	} catch {
-	}
-}
-
-if (-not $ready) {
-	if (-not $process.HasExited) {
-		Stop-Process -Id $process.Id -Force
-	}
-	$details = ''
-	if (Test-Path $errorLog) { $details = Get-Content $errorLog -Raw }
-	if (-not $details -and (Test-Path $outLog)) { $details = Get-Content $outLog -Raw }
-	throw "A ponte não iniciou. Consulta os registos em $runDir. $details"
-}
-
 $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
 $browserPaths = @(
 	(Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
@@ -92,5 +67,4 @@ if (-not ($browserPaths | Where-Object { $_ -and (Test-Path $_) })) {
 	Write-Warning 'Chrome/Edge não detetado. Copilot pode funcionar, mas Gemini e ChatGPT Web precisam de Chrome ou Edge.'
 }
 
-Write-Host 'Ponte Neuria iniciada em segundo plano: http://127.0.0.1:5174'
-Write-Host 'Já podes voltar ao site. Para desligar, executa novamente Neuria-Bridge.exe.'
+Write-Host "Processo da Ponte Neuria iniciado (PID $($process.Id)); a aguardar confirmação do launcher."

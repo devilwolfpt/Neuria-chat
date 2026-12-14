@@ -72,17 +72,8 @@ internal static class Program
 		var startScript = Path.Combine(BridgeDirectory, "Start-Neuria-Bridge.ps1");
 		var startOutput = RunPowerShell(startScript, BridgeDirectory);
 
-		progress.Report("A confirmar a ligação local...");
-		if (!WaitForBridgeState(expectedRunning: true, TimeSpan.FromSeconds(5)))
-		{
-			var errorLog = Path.Combine(BridgeDirectory, "run", "bridge-error.log");
-			var details = File.Exists(errorLog) ? File.ReadAllText(errorLog).Trim() : string.Empty;
-			throw new InvalidOperationException(
-				string.IsNullOrWhiteSpace(details)
-					? $"A ponte não respondeu em {BridgeUrl}.\n{startOutput.Trim()}"
-					: $"A ponte não iniciou. Detalhes:\n{details}"
-			);
-		}
+		progress.Report("Processo iniciado; a aguardar resposta da ponte...");
+		WaitForBridgeStartup(TimeSpan.FromSeconds(30), startOutput);
 
 		return $"Ponte iniciada em segundo plano.\n\nVolta ao site e clica em “Permitir & Ligar Ponte”. Para parar, abre novamente o Neuria-Bridge.exe.";
 	}
@@ -157,6 +148,60 @@ internal static class Program
 		} while (timer.Elapsed < timeout);
 
 		return false;
+	}
+
+	private static void WaitForBridgeStartup(TimeSpan timeout, string startOutput)
+	{
+		var timer = Stopwatch.StartNew();
+		var pidFile = Path.Combine(BridgeDirectory, "run", "bridge.pid");
+		do
+		{
+			if (IsBridgeHealthy())
+			{
+				return;
+			}
+
+			if (File.Exists(pidFile) &&
+				int.TryParse(File.ReadAllText(pidFile).Trim(), out var processId))
+			{
+				try
+				{
+					using var process = Process.GetProcessById(processId);
+					if (process.HasExited)
+					{
+						throw new InvalidOperationException(BuildStartupError(startOutput));
+					}
+				}
+				catch (ArgumentException)
+				{
+					throw new InvalidOperationException(BuildStartupError(startOutput));
+				}
+			}
+
+			Thread.Sleep(500);
+		} while (timer.Elapsed < timeout);
+
+		throw new TimeoutException(
+			$"A ponte não respondeu em {BridgeUrl} após {timeout.TotalSeconds:0} segundos.\n{BuildStartupError(startOutput)}"
+		);
+	}
+
+	private static string BuildStartupError(string startOutput)
+	{
+		var runDirectory = Path.Combine(BridgeDirectory, "run");
+		var errorLog = Path.Combine(runDirectory, "bridge-error.log");
+		var outputLog = Path.Combine(runDirectory, "bridge.log");
+		var details = File.Exists(errorLog)
+			? string.Join(Environment.NewLine, File.ReadLines(errorLog).TakeLast(40))
+			: string.Empty;
+		if (string.IsNullOrWhiteSpace(details) && File.Exists(outputLog))
+		{
+			details = string.Join(Environment.NewLine, File.ReadLines(outputLog).TakeLast(40));
+		}
+
+		return string.IsNullOrWhiteSpace(details)
+			? $"A ponte não iniciou. Saída do launcher:\n{startOutput.Trim()}"
+			: $"Registo de arranque da ponte:\n{details}";
 	}
 
 	private static string RunPowerShell(string scriptPath, string workingDirectory)
