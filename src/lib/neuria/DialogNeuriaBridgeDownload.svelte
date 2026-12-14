@@ -19,17 +19,20 @@
 
 			<div class="space-y-3 text-sm text-muted-foreground">
 				<ol class="list-inside list-decimal space-y-2">
-					<li>Descarrega e extrai o ZIP para uma pasta no teu PC.</li>
-					<li>Abre <strong>Start-Neuria-Bridge.bat</strong> com duplo clique.</li>
+					<li>Descarrega e abre <strong>Neuria-Bridge.exe</strong>.</li>
 					<li>Volta a esta página e clica em <strong>Permitir &amp; Ligar Ponte</strong>.</li>
+					<li>Para parar a ponte, abre novamente o <strong>Neuria-Bridge.exe</strong>.</li>
 				</ol>
 				<p>
-					A ponte corre em segundo plano no teu PC. Para a desligar, abre
-					<strong>Stop-Neuria-Bridge.bat</strong> na pasta extraída.
+					A ponte corre em segundo plano no teu PC; o executável mostra uma confirmação quando
+					inicia ou para.
 				</p>
 				<p>
-					Windows 10/11 x64. Chrome ou Edge é necessário para Gemini Web e ChatGPT Web. O ZIP contém
-					Node.js portátil e apenas a ponte, não o código-fonte do site.
+					Windows 10/11 x64. Chrome ou Edge é necessário para Gemini Web e ChatGPT Web. O executável
+					inclui apenas os componentes locais da ponte, não o site Neuria. Os componentes são
+					extraídos para o PC e podem ser inspecionados; um EXE não protege totalmente o código
+					contra engenharia reversa. Como não está assinado digitalmente, o Windows também poderá
+					mostrar um aviso de segurança.
 				</p>
 			</div>
 
@@ -40,8 +43,8 @@
 					Fechar
 				</Dialog.Close>
 				<a
-					href="{base}/downloads/bridge/neuria-bridge-windows.zip"
-					download="neuria-bridge-windows.zip"
+					href="{base}/downloads/bridge/Neuria-Bridge.exe"
+					download="Neuria-Bridge.exe"
 					class="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
 				>
 					<Download class="size-4" />
