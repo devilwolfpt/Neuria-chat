@@ -1,0 +1,16 @@
+{
+  "name": "neuria-ai-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified local, OpenCode, and AreaWay cloud scraping bridge for Neuria AI",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "node-llama-cpp": "^3.22.4",
+    "playwright-core": "^1.66.0"
+  }
+}
