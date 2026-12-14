@@ -1,9 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net10.0-windows</TargetFramework>
 		<OutputType>WinExe</OutputType>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<UseWindowsForms>true</UseWindowsForms>
+		<EnableWindowsTargeting>true</EnableWindowsTargeting>
 		<AssemblyName>NeuriaBridgeLauncher</AssemblyName>
 		<PublishSingleFile>true</PublishSingleFile>
 		<SelfContained>true</SelfContained>
@@ -13,5 +15,8 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<EmbeddedResource Include="$(BridgePackagePath)" LogicalName="NeuriaBridge.bridge-package.zip" />
+		<EmbeddedResource
+			Include="$(BridgeStopScriptPath)"
+			LogicalName="NeuriaBridge.stop-neuria-bridge.ps1" />
 	</ItemGroup>
 </Project>

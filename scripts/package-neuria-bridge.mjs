@@ -18,6 +18,7 @@ const launcherProject = path.join(
 	'bridge-launcher',
 	'NeuriaBridgeLauncher.csproj'
 );
+const stopScript = path.join(packageSource, 'Stop-Neuria-Bridge.ps1');
 const stageDirectory = await mkdtemp(path.join(tmpdir(), 'neuria-bridge-package-'));
 const buildDirectory = await mkdtemp(path.join(tmpdir(), 'neuria-bridge-executable-'));
 
@@ -149,7 +150,8 @@ try {
 			'true',
 			'--output',
 			publishDirectory,
-			`-p:BridgePackagePath=${bridgeArchivePath}`
+			`-p:BridgePackagePath=${bridgeArchivePath}`,
+			`-p:BridgeStopScriptPath=${stopScript}`
 		],
 		{ cwd: repoRoot }
 	);

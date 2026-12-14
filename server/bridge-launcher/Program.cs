@@ -1,15 +1,15 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Windows.Forms;
 
 internal static class Program
 {
 	private const string ResourceName = "NeuriaBridge.bridge-package.zip";
 	private const string BridgeUrl = "http://127.0.0.1:5174";
-	private const uint InformationIcon = 0x40;
-	private const uint ErrorIcon = 0x10;
+	private const string StoppedMarker = "NEURIA_BRIDGE_STOPPED";
+	private const string NotRunningMarker = "NEURIA_BRIDGE_NOT_RUNNING";
 
 	private static string BridgeDirectory =>
 		Path.Combine(
@@ -21,52 +21,58 @@ internal static class Program
 	[STAThread]
 	private static int Main()
 	{
+		ApplicationConfiguration.Initialize();
 		using var mutex = new Mutex(true, @"Local\NeuriaCloudBridgeLauncher", out var isFirstInstance);
 		if (!isFirstInstance)
 		{
-			ShowMessage("A ponte já está a iniciar ou a parar. Aguarda alguns segundos.", InformationIcon);
-			return 0;
-		}
-
-		try
-		{
-			return ToggleBridge();
-		}
-		catch (Exception error)
-		{
-			ShowMessage($"Não foi possível controlar a Ponte Neuria.\n\n{error.Message}", ErrorIcon);
-			return 1;
-		}
-	}
-
-	private static int ToggleBridge()
-	{
-		var pidFile = Path.Combine(BridgeDirectory, "run", "bridge.pid");
-		if (IsBridgeHealthy())
-		{
-			if (!File.Exists(pidFile))
-			{
-				ShowMessage(
-					$"Já existe uma ponte ativa em {BridgeUrl}, iniciada por outro programa.",
-					InformationIcon
-				);
-				return 0;
-			}
-
-			var stopOutput = RunPowerShell("Stop-Neuria-Bridge.ps1");
-			if (!WaitForBridgeState(expectedRunning: false, TimeSpan.FromSeconds(10)))
-			{
-				throw new InvalidOperationException($"A ponte continua ativa em {BridgeUrl} após o pedido para parar.");
-			}
-			ShowMessage(
-				string.IsNullOrWhiteSpace(stopOutput) ? "Ponte Neuria parada." : stopOutput.Trim(),
-				InformationIcon
+			MessageBox.Show(
+				"A ponte já está a iniciar ou a parar. Aguarda alguns segundos.",
+				"Ponte Neuria",
+				MessageBoxButtons.OK,
+				MessageBoxIcon.Information
 			);
 			return 0;
 		}
 
+		Application.Run(new BridgeProgressForm());
+		mutex.ReleaseMutex();
+		return 0;
+	}
+
+	internal static string ToggleBridge(IProgress<string> progress)
+	{
+		progress.Report("A procurar e parar uma instância antiga...");
+		var stopOutput = RunEmbeddedStopScript();
+		if (stopOutput.Contains(StoppedMarker, StringComparison.Ordinal))
+		{
+			progress.Report("A confirmar que a ponte antiga parou...");
+			if (!WaitForBridgeState(expectedRunning: false, TimeSpan.FromSeconds(10)))
+			{
+				throw new InvalidOperationException(
+					$"A ponte antiga continua a responder em {BridgeUrl} após o pedido para parar."
+				);
+			}
+
+			return "Ponte antiga parada. Para iniciar a nova versão, abre novamente o Neuria-Bridge.exe.";
+		}
+
+		if (!stopOutput.Contains(NotRunningMarker, StringComparison.Ordinal))
+		{
+			throw new InvalidOperationException(
+				string.IsNullOrWhiteSpace(stopOutput)
+					? "Não foi possível determinar o estado da ponte."
+					: stopOutput.Trim()
+			);
+		}
+
+		progress.Report("A extrair os componentes da ponte...");
 		ExtractBridgePackage();
-		var startOutput = RunPowerShell("Start-Neuria-Bridge.ps1");
+
+		progress.Report("A iniciar a ponte em segundo plano...");
+		var startScript = Path.Combine(BridgeDirectory, "Start-Neuria-Bridge.ps1");
+		var startOutput = RunPowerShell(startScript, BridgeDirectory);
+
+		progress.Report("A confirmar a ligação local...");
 		if (!WaitForBridgeState(expectedRunning: true, TimeSpan.FromSeconds(5)))
 		{
 			var errorLog = Path.Combine(BridgeDirectory, "run", "bridge-error.log");
@@ -78,11 +84,29 @@ internal static class Program
 			);
 		}
 
-		ShowMessage(
-			$"Ponte Neuria iniciada em segundo plano.\n\nVolta ao site e clica em “Permitir & Ligar Ponte”. Para parar, abre novamente o Neuria-Bridge.exe.",
-			InformationIcon
-		);
-		return 0;
+		return $"Ponte iniciada em segundo plano.\n\nVolta ao site e clica em “Permitir & Ligar Ponte”. Para parar, abre novamente o Neuria-Bridge.exe.";
+	}
+
+	private static string RunEmbeddedStopScript()
+	{
+		var temporaryDirectory = Directory.CreateTempSubdirectory("neuria-bridge-stop-");
+		try
+		{
+			using var stopScript = Assembly.GetExecutingAssembly().GetManifestResourceStream(
+				"NeuriaBridge.stop-neuria-bridge.ps1"
+			) ?? throw new InvalidOperationException("O script para parar versões antigas não está incluído.");
+			var scriptPath = Path.Combine(temporaryDirectory.FullName, "Stop-Neuria-Bridge.ps1");
+			using (var output = File.Create(scriptPath))
+			{
+				stopScript.CopyTo(output);
+			}
+
+			return RunPowerShell(scriptPath, temporaryDirectory.FullName);
+		}
+		finally
+		{
+			Directory.Delete(temporaryDirectory.FullName, recursive: true);
+		}
 	}
 
 	private static void ExtractBridgePackage()
@@ -135,12 +159,11 @@ internal static class Program
 		return false;
 	}
 
-	private static string RunPowerShell(string scriptName)
+	private static string RunPowerShell(string scriptPath, string workingDirectory)
 	{
-		var scriptPath = Path.Combine(BridgeDirectory, scriptName);
 		if (!File.Exists(scriptPath))
 		{
-			throw new FileNotFoundException($"Não foi encontrado o script da ponte: {scriptName}.");
+			throw new FileNotFoundException("Não foi encontrado o script da ponte.", scriptPath);
 		}
 
 		var systemDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System);
@@ -148,7 +171,7 @@ internal static class Program
 		var startInfo = new ProcessStartInfo
 		{
 			FileName = powershellPath,
-			WorkingDirectory = BridgeDirectory,
+			WorkingDirectory = workingDirectory,
 			UseShellExecute = false,
 			CreateNoWindow = true,
 			RedirectStandardOutput = true,
@@ -176,7 +199,10 @@ internal static class Program
 		var errors = errorTask.GetAwaiter().GetResult();
 		if (process.ExitCode != 0)
 		{
-			var details = string.Join(Environment.NewLine, new[] { output.Trim(), errors.Trim() }.Where(s => s.Length > 0));
+			var details = string.Join(
+				Environment.NewLine,
+				new[] { output.Trim(), errors.Trim() }.Where(value => value.Length > 0)
+			);
 			throw new InvalidOperationException(
 				string.IsNullOrWhiteSpace(details)
 					? $"O script da ponte terminou com o código {process.ExitCode}."
@@ -184,12 +210,6 @@ internal static class Program
 			);
 		}
 
-		return output;
+		return string.Join(Environment.NewLine, output, errors);
 	}
-
-	private static void ShowMessage(string message, uint icon) =>
-		MessageBox(IntPtr.Zero, message, "Ponte Neuria", icon);
-
-	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
-	private static extern int MessageBox(IntPtr window, string text, string caption, uint type);
 }
