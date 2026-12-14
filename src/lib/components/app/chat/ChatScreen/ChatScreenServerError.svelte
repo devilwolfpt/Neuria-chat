@@ -1,7 +1,15 @@
 <script lang="ts">
-	import { AlertTriangle, ExternalLink, Loader2, RefreshCw, Settings2 } from '@lucide/svelte';
+	import {
+		AlertTriangle,
+		Download,
+		ExternalLink,
+		Loader2,
+		RefreshCw,
+		Settings2
+	} from '@lucide/svelte';
 	import * as Alert from '$lib/components/ui/alert';
 	import { ICON_CLASS_DEFAULT } from '$lib/constants/css-classes';
+	import DialogNeuriaBridgeDownload from '$lib/neuria/DialogNeuriaBridgeDownload.svelte';
 	import { neuriaUi } from '$lib/neuria/ui.svelte';
 	import { modelsStore } from '$lib/stores/models.svelte';
 	import { serverError, serverLoading, serverStatus, serverStore } from '$lib/stores/server.svelte';
@@ -23,7 +31,10 @@
 	let hasError = $derived(!!serverError());
 	let isLoadingModel = $derived(serverStatus() === 503);
 	let currentOrigin = $derived(resolveBridgeOrigin());
-	let isRemoteHttps = $derived(typeof window !== 'undefined' && window.location.protocol === 'https:');
+	let isRemoteHttps = $derived(
+		typeof window !== 'undefined' && window.location.protocol === 'https:'
+	);
+	let bridgeDownloadOpen = $state(false);
 
 	async function connectBridge() {
 		try {
@@ -55,6 +66,14 @@
 
 				{#if !isLoadingModel}
 					<div class="flex flex-wrap items-center gap-1.5">
+						<button
+							type="button"
+							onclick={() => (bridgeDownloadOpen = true)}
+							class="flex items-center gap-1.5 rounded-lg border border-current/25 px-2.5 py-1 text-xs font-medium hover:bg-destructive/15"
+						>
+							<Download class="h-3 w-3" />
+							Descarregar Ponte
+						</button>
 						<button
 							onclick={connectBridge}
 							disabled={serverLoading()}
@@ -88,15 +107,22 @@
 			{#if !isLoadingModel}
 				<Alert.Description class="mt-1.5 space-y-1 text-xs leading-relaxed">
 					<p>
-						Não foi possível contactar a ponte de IA em <code>{currentOrigin}</code> ({serverError()}).
+						Não foi possível contactar a ponte de IA em <code>{currentOrigin}</code>
+						({serverError()}).
 					</p>
 					<p class="opacity-90">
-						1) Inicia a ponte local no teu PC (<code>start-neuria.ps1</code> ou <code>cd server &amp;&amp; node server.mjs</code>) para usar Cloud scraping, OpenCode, Ollama e GGUF.
+						1) Para usar os modelos Cloud scraping, descarrega a ponte no botão <strong
+							>Descarregar Ponte</strong
+						>, extrai o ZIP e inicia-a.
 						<br />
-						2) Se já estiver aberta, clica em <strong>Permitir &amp; Ligar Ponte</strong> (para autorizar acesso à rede local no Chrome/Edge) ou define um túnel HTTPS em <strong>Configurar Ponte</strong>.
+						2) Se já estiver aberta, clica em <strong>Permitir &amp; Ligar Ponte</strong> para autorizar
+						o acesso à rede local no Chrome/Edge. OpenCode, Ollama e GGUF continuam a precisar da ponte
+						completa.
 					</p>
 				</Alert.Description>
 			{/if}
 		</Alert.Root>
 	</div>
 {/if}
+
+<DialogNeuriaBridgeDownload bind:open={bridgeDownloadOpen} />

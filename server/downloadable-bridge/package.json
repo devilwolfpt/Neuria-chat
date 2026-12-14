@@ -1,0 +1,16 @@
+{
+	"name": "neuria-cloud-bridge",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"test": "node --test server/cloud-server-download.test.mjs"
+	},
+	"dependencies": {
+		"cheerio": "1.2.0",
+		"playwright-core": "1.66.0"
+	}
+}

@@ -27,6 +27,9 @@ jobs:
 
       - run: npm install --no-audit --no-fund
 
+      - name: Package Windows bridge download
+        run: node scripts/package-neuria-bridge.mjs
+
       - name: Build
         run: npm run build
         env:
