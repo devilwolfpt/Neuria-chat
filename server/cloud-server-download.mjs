@@ -74,6 +74,91 @@ function modelList() {
 	return { data, models, object: 'list' };
 }
 
+function bridgeProps(modelId) {
+	const model = CLOUD_MODELS.find((entry) => entry.id === modelId) || CLOUD_MODELS[0];
+	const nCtx = 32768;
+	return {
+		bos_token: '',
+		build_info: 'neuria-cloud-bridge',
+		chat_template: '',
+		cors_proxy_enabled: false,
+		default_generation_settings: {
+			id: 0,
+			id_task: 0,
+			is_processing: false,
+			n_ctx: nCtx,
+			next_token: {
+				has_new_line: false,
+				has_next_token: false,
+				n_decoded: 0,
+				n_remain: -1,
+				stopping_word: ''
+			},
+			params: {
+				backend_sampling: false,
+				chat_format: '',
+				dry_allowed_length: 2,
+				dry_base: 1.75,
+				dry_multiplier: 0,
+				dry_penalty_last_n: 0,
+				dry_sequence_breakers: ['\n', ':', '"', '*'],
+				dynatemp_exponent: 1,
+				dynatemp_range: 0,
+				frequency_penalty: 0,
+				generation_prompt: '',
+				grammar: '',
+				grammar_lazy: false,
+				grammar_triggers: [],
+				ignore_eos: false,
+				logit_bias: [],
+				lora: [],
+				max_tokens: -1,
+				min_keep: 0,
+				min_p: 0.05,
+				mirostat: 0,
+				mirostat_eta: 0.1,
+				mirostat_tau: 5,
+				n_ctx: nCtx,
+				n_discard: 0,
+				n_keep: 0,
+				n_predict: -1,
+				n_probs: 0,
+				post_sampling_probs: false,
+				presence_penalty: 0,
+				preserved_tokens: [],
+				reasoning_format: 'auto',
+				reasoning_in_content: false,
+				repeat_last_n: 64,
+				repeat_penalty: 1.1,
+				samplers: ['top_k', 'top_p', 'min_p', 'temperature'],
+				seed: -1,
+				'speculative.n_max': 0,
+				'speculative.n_min': 0,
+				'speculative.p_min': 0,
+				stop: [],
+				stream: true,
+				temperature: 0.8,
+				timings_per_token: false,
+				top_k: 40,
+				top_n_sigma: -1,
+				top_p: 0.95,
+				typ_p: 1,
+				xtc_probability: 0,
+				xtc_threshold: 0.1
+			},
+			prompt: '',
+			speculative: false
+		},
+		eos_token: '',
+		modalities: { audio: false, video: false, vision: false },
+		model_alias: model.id,
+		model_path: model.id,
+		role: 'router',
+		total_slots: 1,
+		ui_settings: {}
+	};
+}
+
 export function createCloudBridgeServer() {
 	return http.createServer((request, response) => {
 		response.setHeader('access-control-allow-origin', request.headers.origin || '*');
@@ -106,6 +191,10 @@ export function createCloudBridgeServer() {
 		}
 		if (request.method === 'GET' && url.pathname === '/api/bridge/status') {
 			sendJson(response, 200, { status: 'ok', cloud: CLOUD_MODELS.map((model) => model.id) });
+			return;
+		}
+		if (request.method === 'GET' && url.pathname === '/props') {
+			sendJson(response, 200, bridgeProps(url.searchParams.get('model') || ''));
 			return;
 		}
 		if (request.method === 'GET' && (url.pathname === '/v1/models' || url.pathname === '/models')) {
