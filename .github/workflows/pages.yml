@@ -34,7 +34,7 @@ jobs:
           # Pode ser mudado em runtime com ?api=http://... no URL.
           VITE_API_ORIGIN: http://127.0.0.1:5174
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
