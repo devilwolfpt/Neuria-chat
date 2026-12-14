@@ -10,9 +10,10 @@ INSTALAÇÃO E ARRANQUE
 2. Volta ao site Neuria e clica em Permitir & Ligar Ponte.
 3. Para parar a ponte, abre novamente Neuria-Bridge.exe.
 
-A ponte inicia em segundo plano em http://127.0.0.1:5174. A janela do terminal
-não precisa de ficar aberta. Os componentes necessários são extraídos para a
-pasta local de dados da aplicação do utilizador.
+A janela do executável mostra as etapas da ativação. Se encontrar uma instância
+antiga da Ponte Neuria, pode pará-la; abre o EXE novamente para iniciar a nova
+instância. A ponte corre em segundo plano em http://127.0.0.1:5174, sem deixar
+um terminal aberto. Os componentes são extraídos para a pasta local de dados.
 
 Chrome ou Edge instalado é necessário para Gemini Web e ChatGPT Web. Copilot
 pode funcionar sem esses browsers.

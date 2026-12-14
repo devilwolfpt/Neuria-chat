@@ -13,7 +13,8 @@
 			<Dialog.Header>
 				<Dialog.Title>Descarregar a Ponte Neuria</Dialog.Title>
 				<Dialog.Description>
-					A ponte permite usar os modelos cloud scraper sem abrir uma janela de terminal.
+					A janela mostra o progresso da ativação e permite parar uma instância antiga da ponte sem
+					abrir o terminal.
 				</Dialog.Description>
 			</Dialog.Header>
 
