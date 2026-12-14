@@ -111,13 +111,13 @@
 						({serverError()}).
 					</p>
 					<p class="opacity-90">
-						1) Para usar os modelos Cloud scraping, descarrega a ponte no botão <strong
-							>Descarregar Ponte</strong
-						>, extrai o ZIP e inicia-a.
+						1) Para usar os modelos Cloud scraping, descarrega e abre o <strong
+							>Neuria-Bridge.exe</strong
+						>. Quando a janela indicar que está ativa, clica em
+						<strong>Permitir &amp; Ligar Ponte</strong>.
 						<br />
-						2) Se já estiver aberta, clica em <strong>Permitir &amp; Ligar Ponte</strong> para autorizar
-						o acesso à rede local no Chrome/Edge. OpenCode, Ollama e GGUF continuam a precisar da ponte
-						completa.
+						2) Se o navegador pedir autorização de rede local, permite-a. OpenCode, Ollama e GGUF continuam
+						a precisar da ponte completa.
 					</p>
 				</Alert.Description>
 			{/if}

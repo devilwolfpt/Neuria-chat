@@ -23,6 +23,18 @@ test('health endpoint confirms the downloaded bridge is ready', async () => {
 	assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
+test('props endpoint exposes valid router properties for cloud models', async () => {
+	const response = await fetch(`${origin}/props?model=cloud%2Fgemini-web&autoload=false`);
+	const body = await response.json();
+	assert.equal(response.status, 200);
+	assert.equal(body.role, 'router');
+	assert.equal(body.model_path, 'cloud/gemini-web');
+	assert.equal(body.model_alias, 'cloud/gemini-web');
+	assert.equal(body.default_generation_settings.n_ctx, 32768);
+	assert.equal(body.default_generation_settings.params.n_ctx, 32768);
+	assert.deepEqual(body.modalities, { audio: false, video: false, vision: false });
+});
+
 test('model list contains only the four cloud models', async () => {
 	const response = await fetch(`${origin}/v1/models`);
 	const body = await response.json();
