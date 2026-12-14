@@ -7,6 +7,8 @@
 		type EditorSlug
 	} from './editor-urls';
 	import { API_ORIGIN_STORAGE_KEY } from '$lib/utils/api-origin';
+	import { serverStore } from '$lib/stores/server.svelte';
+	import { modelsStore } from '$lib/stores/models.svelte';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -37,7 +39,11 @@
 		statusError = '';
 		try {
 			const base = apiOrigin.replace(/\/+$/, '');
-			const res = await fetch(`${base}/api/bridge/status`);
+			const isLoopback = /127\.0\.0\.1|localhost/.test(base);
+			const init: RequestInit & { targetAddressSpace?: string } = isLoopback
+				? { targetAddressSpace: 'loopback' }
+				: {};
+			const res = await fetch(`${base}/api/bridge/status`, init);
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			status = await res.json();
 		} catch (e) {
@@ -48,7 +54,7 @@
 		}
 	}
 
-	function saveAll(e: Event) {
+	async function saveAll(e: Event) {
 		e.preventDefault();
 		try {
 			const clean = apiOrigin.trim().replace(/\/+$/, '');
@@ -62,7 +68,10 @@
 			['workspace', workspaceUrl]
 		];
 		for (const [slug, val] of pairs) setSavedEditorUrl(slug, val);
-		savedMsg = 'Configuração guardada! Recarrega a página se mudaste o endereço da ponte.';
+		await checkBridge();
+		await serverStore.fetch();
+		await modelsStore.fetch(true).catch(() => {});
+		savedMsg = 'Configuração guardada e ligação testada!';
 		setTimeout(() => (savedMsg = ''), 4000);
 	}
 </script>
