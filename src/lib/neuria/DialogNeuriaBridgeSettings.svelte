@@ -145,19 +145,19 @@
 					</p>
 					<label class="block space-y-1 text-xs">
 						<span class="text-muted-foreground">Workspace (por omissão: {resolveEditorBaseUrl('workspace')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://teu-user.github.io/officify-workspace/" bind:value={workspaceUrl} />
+						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/workspace/" bind:value={workspaceUrl} />
 					</label>
 					<label class="block space-y-1 text-xs">
 						<span class="text-muted-foreground">Docs / Word (por omissão: {resolveEditorBaseUrl('docs')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://teu-user.github.io/officify-docs/" bind:value={docsUrl} />
+						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/docs/" bind:value={docsUrl} />
 					</label>
 					<label class="block space-y-1 text-xs">
 						<span class="text-muted-foreground">Sheets / Excel (por omissão: {resolveEditorBaseUrl('sheets')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://teu-user.github.io/officify-sheets/" bind:value={sheetsUrl} />
+						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/sheets/" bind:value={sheetsUrl} />
 					</label>
 					<label class="block space-y-1 text-xs">
 						<span class="text-muted-foreground">Slides / PowerPoint (por omissão: {resolveEditorBaseUrl('slides')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://teu-user.github.io/officify-slides/" bind:value={slidesUrl} />
+						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/slides/" bind:value={slidesUrl} />
 					</label>
 				</div>
 

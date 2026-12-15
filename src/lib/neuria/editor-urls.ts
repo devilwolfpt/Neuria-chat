@@ -33,12 +33,16 @@ export function resolveEditorBaseUrl(slug: EditorSlug): string {
 	if (saved) return saved.endsWith('/') ? saved : saved + '/';
 
 	if (typeof window !== 'undefined') {
-		const { origin, pathname } = window.location;
+		const { origin, pathname, hostname } = window.location;
 		// When running locally (any port on 127.0.0.1 or localhost, including Vite dev proxy and bridge)
 		if (origin.includes('127.0.0.1') || origin.includes('localhost')) {
 			return `${origin}/editors/${slug}/`;
 		}
-		// When deployed on GitHub Pages under https://user.github.io/<repo>/, sibling repos default to https://user.github.io/officify-<slug>/
+		// The chat and Office are deployed as separate repositories under the same GitHub Pages origin.
+		if (hostname.endsWith('.github.io')) {
+			return `${origin}/Neuria-Office/${slug}/`;
+		}
+		// Keep supporting custom deployments that host the editors as sibling repositories.
 		const baseDir = pathname.replace(/\/[^/]*$/, '');
 		if (baseDir && baseDir !== '/') {
 			return `${origin}/officify-${slug}/`;
