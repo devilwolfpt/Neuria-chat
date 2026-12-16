@@ -30,6 +30,7 @@
 		MimeTypeText,
 		SpecialFileType
 	} from '$lib/enums';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { useChatFormPickers } from '$lib/hooks/use-chat-form-pickers.svelte';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import {
@@ -207,7 +208,13 @@
 		const options = modelOptions();
 
 		if (!isRouter) {
-			return options.length > 0 ? options[0].model : null;
+			const selectedOption = options.find((option) => option.id === selectedModelId());
+			if (selectedOption && isOnlineCopilotModel(selectedOption.model)) return selectedOption.model;
+			return (
+				options.find((option) => !isOnlineCopilotModel(option.model))?.model ??
+				options[0]?.model ??
+				null
+			);
 		}
 
 		const selectedId = selectedModelId();
@@ -626,7 +633,11 @@
 				title="Receber ou colar código-fonte HTML completo do browser"
 			>
 				<Globe class="size-3" />
-				<span>{pendingPage ? `${pendingPage.title.slice(0, 24)} (${formatBytes(pendingPage.sizeBytes)})` : 'Página Web'}</span>
+				<span
+					>{pendingPage
+						? `${pendingPage.title.slice(0, 24)} (${formatBytes(pendingPage.sizeBytes)})`
+						: 'Página Web'}</span
+				>
 			</button>
 
 			{#if pendingPage}

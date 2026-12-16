@@ -13,6 +13,7 @@
 	import * as Tooltip from '$lib/components/ui/tooltip';
 	import { MODEL_SELECTOR_ICON } from '$lib/constants';
 	import { KeyboardKey, ServerModelStatus } from '$lib/enums';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { useModelsSelector } from '$lib/hooks/use-models-selector.svelte';
 	import { modelsStore, routerModels } from '$lib/stores/models.svelte';
 	import { modelLoadFraction } from '$lib/utils';
@@ -206,8 +207,9 @@
 								{#if selectedOption}
 									<ModelId
 										modelId={selectedOption.model}
+										aliases={selectedOption.aliases}
 										class="min-w-0 overflow-hidden"
-										hideOrgName={false}
+										hideOrgName={isOnlineCopilotModel(selectedOption.model)}
 										hideQuantization
 									/>
 								{:else}
@@ -332,8 +334,9 @@
 							{#if selectedOption}
 								<ModelId
 									modelId={selectedOption.model}
+									aliases={selectedOption.aliases}
 									class="min-w-0 overflow-hidden"
-									hideOrgName={false}
+									hideOrgName={isOnlineCopilotModel(selectedOption.model)}
 									hideQuantization
 								/>
 							{/if}

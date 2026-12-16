@@ -9,6 +9,7 @@
 	} from '$lib/components/app';
 	import * as Sheet from '$lib/components/ui/sheet';
 	import { ServerModelStatus } from '$lib/enums';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { useModelsSelector } from '$lib/hooks/use-models-selector.svelte';
 	import { modelsStore, routerModels } from '$lib/stores/models.svelte';
 	import { modelLoadFraction } from '$lib/utils';
@@ -103,9 +104,10 @@
 					<ModelId
 						class="text-xs"
 						modelId={selectedOption?.model || ''}
+						aliases={selectedOption?.aliases}
+						hideOrgName={isOnlineCopilotModel(selectedOption?.model)}
 						hideQuantization
 						hideTags
-						hideOrgName
 					/>
 				{/if}
 
@@ -189,7 +191,13 @@
 			>
 				<Package class="h-3.5 w-3.5 shrink-0" />
 
-				<ModelId modelId={selectedOption?.model || ''} class="font-medium" hideQuantization />
+				<ModelId
+					modelId={selectedOption?.model || ''}
+					aliases={selectedOption?.aliases}
+					class="font-medium"
+					hideOrgName={isOnlineCopilotModel(selectedOption?.model)}
+					hideQuantization
+				/>
 
 				{#if ms.updating}
 					<Loader2 class="h-3 w-3.5 shrink-0 animate-spin" />

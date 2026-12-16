@@ -1,4 +1,10 @@
 import { buildCompactionInstruction } from '$lib/neuria/context-compaction';
+import {
+	buildOnlineCopilotMessage,
+	isOnlineCopilotModel,
+	ONLINE_COPILOT_MODEL_ID,
+	requestOnlineCopilot
+} from '$lib/neuria/online-copilot';
 import { steerMessages } from '$lib/officify/from-chat';
 import { settingsStore } from '../stores/settings.svelte';
 import { capImageDataURLSize } from '../utils/cap-img-size';
@@ -170,6 +176,7 @@ export class ChatService {
 			onConnectionState,
 			onError,
 			onModel,
+			onNeuriaMeta,
 			onReasoningChunk,
 			onTimings,
 			onToolCallChunk,
@@ -222,7 +229,12 @@ export class ChatService {
 		if (options.x_neuria_compaction?.needed) {
 			const lastUserIdx = normalizedMessages.map((m) => m.role).lastIndexOf(MessageRole.USER);
 			if (lastUserIdx >= 0) {
-				const note = '\n\n' + buildCompactionInstruction(options.x_neuria_compaction.reason, options.x_neuria_compaction.previousContext);
+				const note =
+					'\n\n' +
+					buildCompactionInstruction(
+						options.x_neuria_compaction.reason,
+						options.x_neuria_compaction.previousContext
+					);
 				const target = normalizedMessages[lastUserIdx];
 				if (typeof target.content === 'string') {
 					target.content = target.content + note;
@@ -233,7 +245,11 @@ export class ChatService {
 		}
 
 		// Filter out image attachments if the model doesn't support vision
-		if (options.model && !modelsStore.modelSupportsVision(options.model)) {
+		if (
+			options.model &&
+			!isOnlineCopilotModel(options.model) &&
+			!modelsStore.modelSupportsVision(options.model)
+		) {
 			normalizedMessages.forEach((msg) => {
 				if (Array.isArray(msg.content)) {
 					msg.content = msg.content.filter((part: ApiChatMessageContentPart) => {
@@ -379,6 +395,32 @@ export class ChatService {
 		}
 
 		try {
+			if (isOnlineCopilotModel(options.model)) {
+				const modelId = options.model ?? ONLINE_COPILOT_MODEL_ID;
+				const session = options.x_neuria_session;
+				const conversationId =
+					session && !session.conversation ? session.conversationId : undefined;
+				const message = buildOnlineCopilotMessage(normalizedMessages, Boolean(conversationId));
+				const result = await requestOnlineCopilot(message, conversationId, signal);
+
+				onModel?.(modelId);
+				onNeuriaMeta?.({
+					conversationId: result.conversationId,
+					provider: 'area-way-copilot'
+				});
+
+				if (stream) {
+					onChunk?.(result.text);
+					onComplete?.(result.text);
+
+					return;
+				}
+
+				onComplete?.(result.text);
+
+				return result.text;
+			}
+
 			const headers: Record<string, string> = { ...getJsonHeaders() };
 
 			// tag streaming requests with the conversation id, this single header is the opt in for the
@@ -990,7 +1032,8 @@ export class ChatService {
 								continue;
 							}
 
-							let parsed: (ApiChatCompletionStreamChunk & { error?: { message?: string } }) | null = null;
+							let parsed: (ApiChatCompletionStreamChunk & { error?: { message?: string } }) | null =
+								null;
 							try {
 								parsed = JSON.parse(data);
 							} catch (e) {

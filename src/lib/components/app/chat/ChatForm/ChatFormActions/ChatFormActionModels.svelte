@@ -9,7 +9,8 @@
 		selectedModelId,
 		selectedModelName
 	} from '$lib/stores/models.svelte';
-	import { isRouterMode, serverError } from '$lib/stores/server.svelte';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
+	import { isRouterMode } from '$lib/stores/server.svelte';
 	import { isMobile } from '$lib/stores/viewport.svelte';
 
 	interface Props {
@@ -37,7 +38,6 @@
 	}: Props = $props();
 
 	let isRouter = $derived(isRouterMode());
-	let isOffline = $derived(!!serverError());
 
 	let conversationModel = $derived(
 		chatStore.getConversationModel(activeMessages() as DatabaseMessage[])
@@ -88,6 +88,8 @@
 		const options = modelOptions();
 
 		if (!isRouter) {
+			const selectedModel = selectedModelName();
+			if (isOnlineCopilotModel(selectedModel)) return selectedModel;
 			return options.length > 0 ? options[0].model : null;
 		}
 
@@ -111,7 +113,7 @@
 	let modelPropsVersion = $state(0); // Used to trigger reactivity after fetch
 
 	$effect(() => {
-		if (activeModelId) {
+		if (activeModelId && !isOnlineCopilotModel(activeModelId)) {
 			const cached = modelsStore.getModelProps(activeModelId);
 
 			if (!cached) {
@@ -179,22 +181,22 @@
 </script>
 
 <div class="flex items-center gap-1">
-<ModelFolderButton />
-{#if isMobile.current}
-	<ModelsSelectorSheet
-		disabled={disabled || isOffline}
-		bind:this={selectorModelRef}
-		currentModel={selectorModel}
-		{forceForegroundText}
-		{useGlobalSelection}
-	/>
-{:else}
-	<ModelsSelectorDropdown
-		disabled={disabled || isOffline}
-		bind:this={selectorModelRef}
-		currentModel={selectorModel}
-		{forceForegroundText}
-		{useGlobalSelection}
-	/>
-{/if}
+	<ModelFolderButton />
+	{#if isMobile.current}
+		<ModelsSelectorSheet
+			{disabled}
+			bind:this={selectorModelRef}
+			currentModel={selectorModel}
+			{forceForegroundText}
+			{useGlobalSelection}
+		/>
+	{:else}
+		<ModelsSelectorDropdown
+			{disabled}
+			bind:this={selectorModelRef}
+			currentModel={selectorModel}
+			{forceForegroundText}
+			{useGlobalSelection}
+		/>
+	{/if}
 </div>
