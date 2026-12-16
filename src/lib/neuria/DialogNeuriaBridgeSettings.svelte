@@ -25,7 +25,9 @@
 	$effect(() => {
 		if (!open) return;
 		try {
-			apiOrigin = localStorage.getItem(API_ORIGIN_STORAGE_KEY) || (window.location.protocol === 'https:' ? 'http://127.0.0.1:5174' : window.location.origin);
+			apiOrigin =
+				localStorage.getItem(API_ORIGIN_STORAGE_KEY) ||
+				(window.location.protocol === 'https:' ? 'http://127.0.0.1:5174' : window.location.origin);
 		} catch {}
 		docsUrl = getSavedEditorUrl('docs');
 		sheetsUrl = getSavedEditorUrl('sheets');
@@ -99,8 +101,12 @@
 						</p>
 					</div>
 				</div>
-				<button class="rounded-xl p-1.5 hover:bg-accent" onclick={() => (open = false)} aria-label="Fechar">
-					<X class="size-4" />
+				<button
+					class="grid size-11 shrink-0 place-items-center rounded-full border border-border/60 hover:bg-accent"
+					onclick={() => (open = false)}
+					aria-label="Fechar"
+				>
+					<X class="size-5" />
 				</button>
 			</header>
 
@@ -119,14 +125,21 @@
 					{#if status}
 						<div class="grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
 							<p class="flex items-center gap-1.5 text-emerald-400">
-								<CheckCircle2 class="size-3.5" /> Cloud AreaWay: {(status.cloud as string[])?.length ?? 0} modelos
+								<CheckCircle2 class="size-3.5" /> Cloud AreaWay: {(status.cloud as string[])
+									?.length ?? 0} modelos
 							</p>
 							<p>OpenCode: {(status.opencode as { count?: number })?.count ?? 0} modelos</p>
-							<p>Ollama: {(status.ollama as { ok?: boolean; count?: number })?.ok ? `${(status.ollama as { count?: number }).count} modelos` : 'Offline (opcional)'}</p>
+							<p>
+								Ollama: {(status.ollama as { ok?: boolean; count?: number })?.ok
+									? `${(status.ollama as { count?: number }).count} modelos`
+									: 'Offline (opcional)'}
+							</p>
 							<p>GGUF: {(status.gguf as { models?: string[] })?.models?.length ?? 0} ficheiros</p>
 						</div>
 					{:else if statusError}
-						<p class="text-xs text-destructive">Sem ligação à ponte ({statusError}). Executa `node server.mjs`.</p>
+						<p class="text-xs text-destructive">
+							Sem ligação à ponte ({statusError}). Executa `node server.mjs`.
+						</p>
 					{/if}
 				</div>
 
@@ -144,20 +157,44 @@
 						URLs dos Editores Office Separados (GitHub Pages ou Local)
 					</p>
 					<label class="block space-y-1 text-xs">
-						<span class="text-muted-foreground">Workspace (por omissão: {resolveEditorBaseUrl('workspace')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/workspace/" bind:value={workspaceUrl} />
+						<span class="text-muted-foreground"
+							>Workspace (por omissão: {resolveEditorBaseUrl('workspace')})</span
+						>
+						<input
+							class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm"
+							placeholder="https://devilwolfpt.github.io/Neuria-Office/workspace/"
+							bind:value={workspaceUrl}
+						/>
 					</label>
 					<label class="block space-y-1 text-xs">
-						<span class="text-muted-foreground">Docs / Word (por omissão: {resolveEditorBaseUrl('docs')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/docs/" bind:value={docsUrl} />
+						<span class="text-muted-foreground"
+							>Docs / Word (por omissão: {resolveEditorBaseUrl('docs')})</span
+						>
+						<input
+							class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm"
+							placeholder="https://devilwolfpt.github.io/Neuria-Office/docs/"
+							bind:value={docsUrl}
+						/>
 					</label>
 					<label class="block space-y-1 text-xs">
-						<span class="text-muted-foreground">Sheets / Excel (por omissão: {resolveEditorBaseUrl('sheets')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/sheets/" bind:value={sheetsUrl} />
+						<span class="text-muted-foreground"
+							>Sheets / Excel (por omissão: {resolveEditorBaseUrl('sheets')})</span
+						>
+						<input
+							class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm"
+							placeholder="https://devilwolfpt.github.io/Neuria-Office/sheets/"
+							bind:value={sheetsUrl}
+						/>
 					</label>
 					<label class="block space-y-1 text-xs">
-						<span class="text-muted-foreground">Slides / PowerPoint (por omissão: {resolveEditorBaseUrl('slides')})</span>
-						<input class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm" placeholder="https://devilwolfpt.github.io/Neuria-Office/slides/" bind:value={slidesUrl} />
+						<span class="text-muted-foreground"
+							>Slides / PowerPoint (por omissão: {resolveEditorBaseUrl('slides')})</span
+						>
+						<input
+							class="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-sm"
+							placeholder="https://devilwolfpt.github.io/Neuria-Office/slides/"
+							bind:value={slidesUrl}
+						/>
 					</label>
 				</div>
 

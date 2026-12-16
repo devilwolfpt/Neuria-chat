@@ -1,5 +1,16 @@
 <script lang="ts">
-	import { PanelLeftClose, PanelLeftOpen, X } from '@lucide/svelte';
+	import {
+		Globe,
+		PanelLeftClose,
+		PanelLeftOpen,
+		Plug,
+		Search,
+		Server,
+		Settings,
+		Sparkles,
+		SquarePen,
+		X
+	} from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -22,6 +33,7 @@
 	import { device } from '$lib/stores/device.svelte';
 	import { config } from '$lib/stores/settings.svelte';
 	import { isMobile } from '$lib/stores/viewport.svelte';
+	import { neuriaUi } from '$lib/neuria/ui.svelte';
 	import OfficeNav from '$lib/officify/OfficeNav.svelte';
 	import SidebarUser from '$lib/officify/SidebarUser.svelte';
 	import { circIn } from 'svelte/easing';
@@ -30,9 +42,10 @@
 
 	interface Props {
 		onSearchClick?: () => void;
+		onExpandedChange?: (expanded: boolean) => void;
 	}
 
-	let { onSearchClick = () => {} }: Props = $props();
+	let { onSearchClick = () => {}, onExpandedChange = () => {} }: Props = $props();
 
 	const { handleKeydown } = useKeyboardShortcuts({
 		activateSearchMode: () => onSearchClick(),
@@ -40,10 +53,7 @@
 	});
 
 	let isExpandedMode = $state(typeof window !== 'undefined' && window.innerWidth > 768);
-	let hoveredTooltip = $state<string | null>(null);
 	let logoHovered = $state(false);
-
-	const isStripExpanded = $derived(isExpandedMode || hoveredTooltip !== null);
 	const isOnMobile = $derived(isMobile.current);
 	const alwaysShowOnDesktop = $derived(config().alwaysShowSidebarOnDesktop as boolean);
 
@@ -53,12 +63,12 @@
 		}
 	});
 
+	$effect(() => {
+		onExpandedChange(isExpandedMode);
+	});
+
 	function toggleExpandedMode() {
 		isExpandedMode = !isExpandedMode;
-
-		if (!isExpandedMode) {
-			hoveredTooltip = null;
-		}
 	}
 
 	$effect(() => {
@@ -320,8 +330,13 @@
 {#if innerWidth > 768 || (!page.url.hash.includes(ROUTES.SETTINGS) && !page.url.hash.includes(ROUTES.MCP_SERVERS) && !page.url.hash.includes(ROUTES.SEARCH))}
 	<aside
 		class={[
-			'fixed md:sticky top-2 left-2 md:left-0 pt-2 z-10 w-[calc(100dvw-1rem)]',
-			isExpandedMode ? 'md:top-0 md:ml-0 md:mt-0 md:h-dvh' : 'md:ml-2 md:mt-2 md:h-[calc(100dvh-1.125rem)]',
+			'fixed z-50 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-[env(safe-area-inset-bottom)]',
+			isExpandedMode
+				? 'top-2 left-2 w-[calc(100dvw-1rem)] md:top-0 md:left-0'
+				: 'top-2 left-2 h-12 w-12 md:mt-2 md:ml-2 md:h-[calc(100dvh-1.125rem)]',
+			isExpandedMode
+				? 'md:top-0 md:ml-0 md:mt-0 md:h-dvh'
+				: 'md:ml-2 md:mt-2 md:h-[calc(100dvh-1.125rem)]',
 			isExpandedMode &&
 				(device.isStandalone
 					? 'h-[calc(100dvh-2rem)]'
@@ -332,8 +347,8 @@
 			isExpandedMode ? 'md:rounded-none' : 'md:rounded-2xl',
 			'flex flex-col justify-between',
 			'md:transition-[width,padding] duration-200 ease-out',
-			isStripExpanded && 'md:w-80 md:bg-sidebar md:backdrop-blur-xl border-border md:border-r',
-			!isStripExpanded && 'md:w-12',
+			isExpandedMode && 'md:w-80 md:bg-sidebar md:backdrop-blur-xl border-border md:border-r',
+			!isExpandedMode && 'md:w-12',
 			isExpandedMode && 'is-expanded'
 		]}
 	>
@@ -393,6 +408,69 @@
 		>
 			{#if isExpandedMode || isOnMobile}
 				<OfficeNav class="px-2" />
+				{#if isOnMobile && isExpandedMode}
+					<div class="grid grid-cols-4 gap-1 px-3 pb-2" aria-label="Atalhos da Neuria">
+						<a
+							href={ROUTES.NEW_CHAT}
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Novo chat"
+							onclick={() => scheduleMobileCollapse()}
+						>
+							<SquarePen class="size-5" />
+						</a>
+						<button
+							type="button"
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Pesquisar"
+							onclick={() => {
+								scheduleMobileCollapse();
+								onSearchClick();
+							}}
+						>
+							<Search class="size-5" />
+						</button>
+						<a
+							href={ROUTES.MCP_SERVERS}
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Servidores MCP"
+							onclick={() => scheduleMobileCollapse()}
+						>
+							<Plug class="size-5" />
+						</a>
+						<a
+							href={`${ROUTES.SETTINGS}/general`}
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Definições da IA"
+							onclick={() => scheduleMobileCollapse()}
+						>
+							<Settings class="size-5" />
+						</a>
+						<button
+							type="button"
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Skills Web"
+							onclick={() => (neuriaUi.skillsOpen = true)}
+						>
+							<Sparkles class="size-5 text-sky-400" />
+						</button>
+						<button
+							type="button"
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Página Web"
+							onclick={() => (neuriaUi.pageSourceOpen = true)}
+						>
+							<Globe class="size-5 text-cyan-400" />
+						</button>
+						<button
+							type="button"
+							class="grid h-11 place-items-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground"
+							aria-label="Ponte & Editores"
+							onclick={() => (neuriaUi.bridgeSettingsOpen = true)}
+						>
+							<Server class="size-5 text-violet-400" />
+						</button>
+					</div>
+				{/if}
 				<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
 					<SidebarNavigationConversationList
 						class="px-2"
@@ -427,7 +505,7 @@
 			{/if}
 		</div>
 
-		{#if isExpandedMode || isOnMobile}
+		{#if isExpandedMode}
 			<SidebarUser />
 		{/if}
 	</aside>

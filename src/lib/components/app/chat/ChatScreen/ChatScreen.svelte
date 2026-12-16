@@ -63,11 +63,11 @@
 	let chatFormBottomPosition = $derived.by(() => {
 		if (!isMobile.current) return '1rem';
 
-		if (device.isStandalone) return '1.5rem';
+		if (device.isStandalone) return 'calc(0.75rem + env(safe-area-inset-bottom))';
 
-		if (device.isIOSSafari) return '0.25rem';
+		if (device.isIOSSafari) return 'calc(0.25rem + env(safe-area-inset-bottom))';
 
-		return '0.5rem';
+		return 'calc(0.5rem + env(safe-area-inset-bottom))';
 	});
 
 	const autoScroll = createAutoScrollController();
@@ -353,7 +353,7 @@
 	<ServerLoadingSplash />
 {:else}
 	<div
-		class="chat-screen flex grow flex-col min-h-[calc(100dvh-1rem)] md:min-h-full px-4 md:py-0 pt-12 pb-48 md:pb-4"
+		class="chat-screen flex min-h-[calc(100dvh-1rem)] min-w-0 grow flex-col px-3 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(var(--chat-form-height,8rem)+env(safe-area-inset-bottom)+2.5rem)] md:min-h-full md:px-4 md:py-0 md:pb-4"
 		style:--chat-form-bottom-position={chatFormBottomPosition}
 		ondragenter={dragAndDrop.dragHandlers.dragenter}
 		ondragleave={dragAndDrop.dragHandlers.dragleave}
@@ -375,19 +375,16 @@
 			class={[
 				'pointer-events-none md:sticky fixed  mt-auto transition-all duration-200',
 				device.isStandalone
-					? 'bottom-6 right-4 left-4'
+					? 'right-3 left-3'
 					: device.isIOSSafari
-						? 'bottom-1 left-2 right-2'
-						: 'bottom-2 right-2 left-2',
+						? 'right-2 left-2'
+						: 'right-2 left-2',
 				isEmpty ? 'md:bottom-[calc(50dvh-7rem)] 2xl:bottom-[calc(50dvh-4rem)]' : 'md:bottom-4'
 			]}
+			style:bottom={isMobile.current ? chatFormBottomPosition : undefined}
 			style:padding-top={!isEmpty ? 'var(--chat-form-padding-top)' : undefined}
 		>
-			<ChatScreenGreeting
-				{isEmpty}
-				onOpenSkills={() => (neuriaUi.skillsOpen = true)}
-				onOpenPageSource={() => (neuriaUi.pageSourceOpen = true)}
-			/>
+			<ChatScreenGreeting {isEmpty} />
 
 			<ChatScreenServerError />
 

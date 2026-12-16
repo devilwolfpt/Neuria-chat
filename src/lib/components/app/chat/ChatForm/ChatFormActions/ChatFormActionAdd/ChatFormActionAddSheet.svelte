@@ -92,7 +92,10 @@
 	<Sheet.Root bind:open={sheetOpen}>
 		{@render trigger({ disabled, onclick: () => (sheetOpen = true) })}
 
-		<Sheet.Content side="bottom" class="max-h-[85vh] gap-0 overflow-y-auto">
+		<Sheet.Content
+			side="bottom"
+			class="max-h-[calc(85dvh-env(safe-area-inset-bottom))] gap-0 overflow-y-auto"
+		>
 			<Sheet.Header>
 				<Sheet.Title>Add to chat</Sheet.Title>
 

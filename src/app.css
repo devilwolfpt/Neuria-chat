@@ -226,3 +226,88 @@
 .mermaidTooltip {
 	display: none !important;
 }
+
+html,
+body {
+	width: 100%;
+	max-width: 100%;
+	overflow-x: hidden;
+}
+
+body {
+	min-height: 100dvh;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 769px) {
+	.chat-screen,
+	.chat-screen > * {
+		max-width: 100%;
+	}
+
+	.neuria-bridge-card {
+		background:
+			linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(14, 165, 233, 0.04)),
+			color-mix(in oklab, var(--background) 92%, transparent);
+	}
+}
+
+@media (max-width: 768px) {
+	.chat-screen-form-wrapper,
+	.chat-screen-form-wrapper form,
+	.chat-screen-form-wrapper [data-slot='input-area'] {
+		width: 100%;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.chat-screen-form-wrapper [data-slot='input-area'] {
+		border-radius: 1.25rem;
+	}
+
+	.chat-screen-form-wrapper textarea,
+	.chat-screen-form-wrapper [contenteditable='true'] {
+		max-height: 35dvh;
+	}
+
+	.chat-message,
+	.chat-message-assistant,
+	.chat-message-user {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.chat-message pre,
+	.chat-message code,
+	.chat-message table,
+	.chat-message img,
+	.chat-message video,
+	.chat-message canvas {
+		max-width: 100%;
+	}
+
+	.chat-message pre {
+		overflow-x: auto;
+		white-space: pre;
+	}
+
+	[data-slot='sheet-content'] {
+		max-height: calc(100dvh - env(safe-area-inset-top) - 0.5rem);
+		padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+	}
+
+	[data-slot='sheet-content'][class*='bottom'] {
+		max-height: calc(85dvh - env(safe-area-inset-bottom));
+	}
+
+	[data-slot='sheet-content'] > button {
+		height: 44px;
+		width: 44px;
+		right: 0.5rem;
+		top: 0.5rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+}

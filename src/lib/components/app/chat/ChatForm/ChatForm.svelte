@@ -615,11 +615,13 @@
 			activeModelId={activeModelId ?? undefined}
 		/>
 
-		<div class="flex flex-wrap items-center gap-1.5 px-4 pt-2.5 text-xs">
+		<div
+			class="flex min-w-0 flex-wrap items-center gap-1 px-4 pt-2.5 text-xs max-sm:px-2.5 max-sm:pt-1.5"
+		>
 			<button
 				type="button"
 				onclick={() => (neuriaUi.skillsOpen = true)}
-				class="inline-flex items-center gap-1 rounded-full border border-sky-400/25 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-400 transition hover:bg-sky-500/20"
+				class="inline-flex min-h-11 items-center gap-1 rounded-full border border-sky-400/25 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-400 transition hover:bg-sky-500/20 md:min-h-0 md:py-0.5"
 				title="Skills enviadas como ficheiro virtual"
 			>
 				<Sparkles class="size-3" />
@@ -629,11 +631,11 @@
 			<button
 				type="button"
 				onclick={() => (neuriaUi.pageSourceOpen = true)}
-				class="inline-flex items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-400 transition hover:bg-cyan-500/20"
+				class="inline-flex min-h-11 min-w-0 items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-400 transition hover:bg-cyan-500/20 md:min-h-0 md:py-0.5"
 				title="Receber ou colar código-fonte HTML completo do browser"
 			>
 				<Globe class="size-3" />
-				<span
+				<span class="max-w-28 truncate md:max-w-24"
 					>{pendingPage
 						? `${pendingPage.title.slice(0, 24)} (${formatBytes(pendingPage.sizeBytes)})`
 						: 'Página Web'}</span
@@ -653,7 +655,7 @@
 
 			{#if convMeta && convMeta.turnsSinceCompaction > 0}
 				<span
-					class="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground"
+					class="hidden items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground md:inline-flex"
 					title="Compactação automática de contexto a cada 5 respostas ou ao trocar de modelo"
 				>
 					Memória {convMeta.turnsSinceCompaction}/5
@@ -663,7 +665,7 @@
 			<button
 				type="button"
 				onclick={() => (neuriaUi.bridgeSettingsOpen = true)}
-				class="ml-auto inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-0.5 text-[11px] text-muted-foreground transition hover:text-foreground"
+				class="ml-auto hidden items-center gap-1 rounded-full border border-border/60 bg-muted/30 px-2.5 py-0.5 text-[11px] text-muted-foreground transition hover:text-foreground md:inline-flex"
 				title="Configurar ponte local e editores GitHub"
 			>
 				<Server class="size-3" />

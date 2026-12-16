@@ -143,7 +143,7 @@
 </script>
 
 <div
-	class="flex w-full items-center gap-3 {className} {showAddButton ? '' : 'justify-end'}"
+	class="flex w-full items-center gap-1.5 md:gap-3 {className} {showAddButton ? '' : 'justify-end'}"
 	style="container-type: inline-size"
 >
 	{#if showAddButton}
@@ -191,7 +191,7 @@
 			variant="secondary"
 			onclick={() =>
 				ChatService.stopReasoning(activeMessage?.completionId ?? '', activeMessage?.model)}
-			class="group h-8 w-8 rounded-full p-0"
+			class="group h-11 w-11 rounded-full p-0 md:h-8 md:w-8"
 			title="Skip reasoning"
 		>
 			<span class="sr-only">Skip reasoning</span>
@@ -207,7 +207,7 @@
 			type="button"
 			variant="secondary"
 			onclick={onStop}
-			class="group h-8 w-8 rounded-full p-0 hover:bg-destructive/10!"
+			class="group h-11 w-11 rounded-full p-0 hover:bg-destructive/10! md:h-8 md:w-8"
 		>
 			<span class="sr-only">Stop</span>
 

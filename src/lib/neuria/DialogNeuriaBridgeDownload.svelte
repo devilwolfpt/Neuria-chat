@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Download } from '@lucide/svelte';
+	import { Download, X } from '@lucide/svelte';
 	import { base } from '$app/paths';
 	import * as Dialog from '$lib/components/ui/dialog';
 
@@ -9,7 +9,10 @@
 <Dialog.Root bind:open>
 	<Dialog.Portal>
 		<Dialog.Overlay class="z-1000000" />
-		<Dialog.Content class="z-1000001 max-w-lg">
+		<Dialog.Content
+			class="z-1000001 max-h-[calc(100dvh-1rem)] max-w-[calc(100%-1rem)] overflow-y-auto p-4 sm:max-w-lg sm:p-6"
+			showCloseButton={false}
+		>
 			<Dialog.Header>
 				<Dialog.Title>Descarregar a Ponte Neuria</Dialog.Title>
 				<Dialog.Description>
@@ -17,11 +20,17 @@
 					abrir o terminal.
 				</Dialog.Description>
 			</Dialog.Header>
+			<Dialog.Close
+				class="absolute top-2 right-2 grid size-11 place-items-center rounded-full border border-border/60 bg-background/80 text-foreground hover:bg-accent"
+				aria-label="Fechar"
+			>
+				<X class="size-5" />
+			</Dialog.Close>
 
 			<div class="space-y-3 text-sm text-muted-foreground">
 				<ol class="list-inside list-decimal space-y-2">
 					<li>Descarrega e abre <strong>Neuria-Bridge.exe</strong>.</li>
-					<li>Volta a esta página e clica em <strong>Permitir &amp; Ligar Ponte</strong>.</li>
+					<li>A página verifica a ponte automaticamente a cada 5 segundos.</li>
 					<li>Para parar a ponte, abre novamente o <strong>Neuria-Bridge.exe</strong>.</li>
 				</ol>
 				<p>

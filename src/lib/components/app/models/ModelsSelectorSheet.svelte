@@ -123,7 +123,7 @@
 			</button>
 
 			<Sheet.Root bind:open={sheetOpen} onOpenChange={handleSheetOpenChange}>
-				<Sheet.Content side="bottom" class="max-h-[85vh] gap-1">
+				<Sheet.Content side="bottom" class="max-h-[calc(85dvh-env(safe-area-inset-bottom))] gap-1">
 					<Sheet.Header>
 						<Sheet.Title>Select Model</Sheet.Title>
 
@@ -141,7 +141,7 @@
 							/>
 						</div>
 
-						<div class="max-h-[60vh] overflow-y-auto px-2">
+						<div class="max-h-[55dvh] overflow-y-auto px-2">
 							{#if !ms.isCurrentModelInCache && currentModel}
 								<button
 									type="button"

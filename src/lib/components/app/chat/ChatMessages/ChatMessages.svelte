@@ -241,7 +241,7 @@
 <div>
 	{#each displayMessages as { isLastAssistantMessage, isLastUserMessage, message, nextAssistantMessage, siblingInfo, toolMessages } (message.id)}
 		<ChatMessage
-			class="mx-auto mt-12 w-full max-w-3xl"
+			class="mx-auto mt-6 w-full max-w-3xl md:mt-12"
 			{message}
 			{toolMessages}
 			{isLastAssistantMessage}

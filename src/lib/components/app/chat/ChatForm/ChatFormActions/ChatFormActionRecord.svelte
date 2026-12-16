@@ -27,7 +27,7 @@
 	<Tooltip.Root>
 		<Tooltip.Trigger>
 			<Button
-				class="h-8 w-8 rounded-full p-0 {isRecording
+				class="h-11 w-11 rounded-full p-0 md:h-8 md:w-8 {isRecording
 					? 'animate-pulse bg-red-500 text-white hover:bg-red-600'
 					: ''}"
 				disabled={disabled || isLoading || !hasAudioModality}

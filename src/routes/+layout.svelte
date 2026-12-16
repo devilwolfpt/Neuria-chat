@@ -5,7 +5,6 @@
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import { SidebarNavigation } from '$lib/components/app';
-	import AppLauncher from '$lib/officify/AppLauncher.svelte';
 	import RightRail from '$lib/officify/RightRail.svelte';
 	import SearchPalette from '$lib/officify/SearchPalette.svelte';
 	import DialogNeuriaBridgeSettings from '$lib/neuria/DialogNeuriaBridgeSettings.svelte';
@@ -42,6 +41,7 @@
 	let { children } = $props();
 	let innerHeight = $state<number | undefined>();
 	let innerWidth = $state(browser ? window.innerWidth : 0);
+	let sidebarExpanded = $state(browser ? window.innerWidth > 768 : false);
 
 	let chatSidebar:
 		| {
@@ -290,8 +290,11 @@
 		<div class="neuria-blob neuria-blob-3"></div>
 	</div>
 
-	<div class="relative z-10 flex flex-col md:flex-row">
+	<div
+		class="relative z-10 flex min-h-dvh w-full max-w-full flex-col overflow-x-hidden md:flex-row"
+	>
 		<SidebarNavigation
+			onExpandedChange={(expanded) => (sidebarExpanded = expanded)}
 			onSearchClick={() => {
 				if (isMobile.current) {
 					goto(ROUTES.SEARCH);
@@ -301,12 +304,17 @@
 			}}
 		/>
 
-		<div class="flex-1">
+		<div
+			class="hidden shrink-0 transition-[width] duration-200 md:block"
+			style:width={sidebarExpanded ? '20rem' : '3.5rem'}
+			aria-hidden="true"
+		></div>
+
+		<div class="min-w-0 flex-1 md:pr-[4.75rem]">
 			{@render children?.()}
 		</div>
 	</div>
 
-	<AppLauncher />
 	<RightRail />
 	<SearchPalette />
 	<DialogSkillsManager bind:open={neuriaUi.skillsOpen} />
