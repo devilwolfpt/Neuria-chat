@@ -28,6 +28,7 @@ import {
 	type CloudSourceItem,
 	type CopilotConversationTokens
 } from '$lib/neuria/context-compaction';
+import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 import {
 	ContinueIntentKind,
 	ErrorDialogType,
@@ -1342,13 +1343,13 @@ class ChatStore {
 		// and reattach all agree, regardless of fresh send vs regenerate passing a resolved model
 		let effectiveModel: string | null | undefined = undefined;
 
-		if (isRouterMode()) {
-			const conversationModel = this.getConversationModel(allMessages);
-
-			effectiveModel = modelOverride || selectedModelName() || conversationModel;
+		const conversationModel = this.getConversationModel(allMessages);
+		const requestedModel = modelOverride || selectedModelName() || conversationModel;
+		if (isRouterMode() || isOnlineCopilotModel(requestedModel)) {
+			effectiveModel = requestedModel;
 		}
 
-		if (isRouterMode() && effectiveModel) {
+		if (isRouterMode() && effectiveModel && !isOnlineCopilotModel(effectiveModel)) {
 			if (!modelsStore.getModelProps(effectiveModel))
 				await modelsStore.fetchModelProps(effectiveModel);
 		}
@@ -1687,9 +1688,8 @@ class ChatStore {
 				await DatabaseService.updateMessage(messageId, updates);
 			}
 		};
-		const perChatOverrides = conversationsStore.getAllMcpServerOverrides();
-
-		{
+		if (!isOnlineCopilotModel(effectiveModel)) {
+			const perChatOverrides = conversationsStore.getAllMcpServerOverrides();
 			const agenticResult = await agenticStore.runAgenticFlow({
 				callbacks: streamCallbacks,
 				conversationId: convId,
@@ -1768,13 +1768,20 @@ class ChatStore {
 						const recentLines = allMessages
 							.filter((m) => m.role === MessageRole.USER || m.role === MessageRole.ASSISTANT)
 							.slice(-6)
-							.map((m) => `${m.role === MessageRole.USER ? 'Utilizador' : 'IA'}: ${(m.content || '').slice(0, 220)}`)
+							.map(
+								(m) =>
+									`${m.role === MessageRole.USER ? 'Utilizador' : 'IA'}: ${(m.content || '').slice(0, 220)}`
+							)
 							.join('\n');
-						nextCompacted = [compaction.meta.compactedContext, recentLines].filter(Boolean).join('\n---\n').slice(0, 2500);
+						nextCompacted = [compaction.meta.compactedContext, recentLines]
+							.filter(Boolean)
+							.join('\n---\n')
+							.slice(0, 2500);
 					}
 
 					const idx = conversationsStore.findMessageIndex(currentMessageId);
-					const currentExtras = idx >= 0 ? (conversationsStore.activeMessages[idx]?.extra ?? []) : [];
+					const currentExtras =
+						idx >= 0 ? (conversationsStore.activeMessages[idx]?.extra ?? []) : [];
 					let nextExtras = currentExtras;
 					if (nextCompacted) {
 						nextExtras = [
@@ -1906,7 +1913,9 @@ class ChatStore {
 		assistantContent: string,
 		convId: string
 	): Promise<void> {
-		const effectiveModel = isRouterMode() && selectedModelName() ? selectedModelName() : undefined;
+		const selectedModel = selectedModelName();
+		const effectiveModel =
+			isRouterMode() || isOnlineCopilotModel(selectedModel) ? selectedModel : undefined;
 		const configValue = config();
 		const titlePromptTemplate =
 			typeof configValue.titleGenerationPrompt === 'string' &&

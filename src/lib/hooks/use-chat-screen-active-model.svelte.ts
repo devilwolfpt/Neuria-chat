@@ -11,6 +11,7 @@
 import { chatStore } from '$lib/stores/chat.svelte';
 import { activeMessages } from '$lib/stores/conversations.svelte';
 import { modelOptions, modelsStore, selectedModelId } from '$lib/stores/models.svelte';
+import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 import { isRouterMode } from '$lib/stores/server.svelte';
 
 export function useChatScreenActiveModel() {
@@ -22,7 +23,13 @@ export function useChatScreenActiveModel() {
 		const options = modelOptions();
 
 		if (!isRouter) {
-			return options.length > 0 ? options[0].model : null;
+			const selectedOption = options.find((option) => option.id === selectedModelId());
+			if (selectedOption && isOnlineCopilotModel(selectedOption.model)) return selectedOption.model;
+			return (
+				options.find((option) => !isOnlineCopilotModel(option.model))?.model ??
+				options[0]?.model ??
+				null
+			);
 		}
 
 		const selectedId = selectedModelId();
@@ -45,7 +52,7 @@ export function useChatScreenActiveModel() {
 	let modelPropsVersion = $state(0);
 
 	$effect(() => {
-		if (activeModelId) {
+		if (activeModelId && !isOnlineCopilotModel(activeModelId)) {
 			const cached = modelsStore.getModelProps(activeModelId);
 
 			if (!cached) {

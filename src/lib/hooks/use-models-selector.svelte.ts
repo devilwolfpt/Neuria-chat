@@ -1,5 +1,6 @@
 import { filterModelOptions, groupModelOptions } from '$lib/components/app/models/utils';
 import { CHAT_INPUT_FOCUS_SELECTOR } from '$lib/constants';
+import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 import {
 	modelOptions,
 	modelsLoading,
@@ -63,7 +64,9 @@ export function useModelsSelector(opts: UseModelsSelectorOptions): UseModelsSele
 	const loading = $derived(modelsLoading());
 	const updating = $derived(modelsUpdating());
 	const activeId = $derived(selectedModelId());
-	const isRouter = $derived(isRouterMode());
+	const isRouter = $derived(
+		isRouterMode() || options.some((option) => isOnlineCopilotModel(option.model))
+	);
 	const serverModel = $derived(singleModelName());
 	const currentModel = $derived(opts.currentModel());
 	const onModelChange = $derived(opts.onModelChange?.());

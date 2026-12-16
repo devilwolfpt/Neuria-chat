@@ -13,7 +13,9 @@
 	import { ActionIcon, ModelId } from '$lib/components/app';
 	import { ICON_CLASS_DEFAULT } from '$lib/constants/css-classes';
 	import { ServerModelStatus } from '$lib/enums';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { modelsStore, routerModels } from '$lib/stores/models.svelte';
+	import { isRouterMode } from '$lib/stores/server.svelte';
 	import type { ModelOption } from '$lib/types/models';
 	import { modelLoadFraction, modelLoadProgressText } from '$lib/utils';
 
@@ -50,9 +52,7 @@
 	let isOperationInProgress = $derived(modelsStore.isModelOperationInProgress(option.model));
 	let isFailed = $derived(serverStatus === ServerModelStatus.FAILED);
 	let isSleeping = $derived(serverStatus === ServerModelStatus.SLEEPING);
-	let isLoaded = $derived(
-		(serverStatus === ServerModelStatus.LOADED || isSleeping) && !isOperationInProgress
-	);
+	let isLoaded = $derived(modelsStore.isModelLoaded(option.model) && !isOperationInProgress);
 	let isLoading = $derived(serverStatus === ServerModelStatus.LOADING || isOperationInProgress);
 
 	let loadProgress = $derived(isLoading ? modelsStore.getLoadProgress(option.model) : null);
@@ -79,7 +79,7 @@
 >
 	<ModelId
 		modelId={option.model}
-		{hideOrgName}
+		hideOrgName={hideOrgName || isOnlineCopilotModel(option.model)}
 		aliases={option.aliases}
 		tags={option.tags}
 		class="flex-1"
@@ -111,7 +111,7 @@
 			{/if}
 
 			<!-- info button: only shown when model is loaded and callback is provided -->
-			{#if isLoaded && onInfoClick}
+			{#if isLoaded && onInfoClick && !isOnlineCopilotModel(option.model)}
 				<ActionIcon
 					iconSize="h-2.5 w-2.5"
 					icon={Info}
@@ -169,14 +169,16 @@
 				></span>
 
 				<div class="hidden group-hover:flex [@media(pointer:coarse)]:flex">
-					<ActionIcon
-						iconSize="h-2.5 w-2.5"
-						icon={PowerOff}
-						tooltip="Unload model"
-						class="h-3 w-3 text-red-500 hover:text-red-600 [@media(pointer:coarse)]:text-green-500 [@media(pointer:coarse)]:hover:text-green-600"
-						onclick={() => modelsStore.unloadModel(option.model)}
-						stopPropagationOnClick
-					/>
+					{#if !isOnlineCopilotModel(option.model) && isRouterMode()}
+						<ActionIcon
+							iconSize="h-2.5 w-2.5"
+							icon={PowerOff}
+							tooltip="Unload model"
+							class="h-3 w-3 text-red-500 hover:text-red-600 [@media(pointer:coarse)]:text-green-500 [@media(pointer:coarse)]:hover:text-green-600"
+							onclick={() => modelsStore.unloadModel(option.model)}
+							stopPropagationOnClick
+						/>
+					{/if}
 				</div>
 			</div>
 		{:else}

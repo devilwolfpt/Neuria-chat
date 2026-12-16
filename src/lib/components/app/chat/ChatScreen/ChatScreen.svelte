@@ -38,7 +38,7 @@
 		conversationsStore
 	} from '$lib/stores/conversations.svelte';
 	import { device } from '$lib/stores/device.svelte';
-	import { serverError, serverLoading } from '$lib/stores/server.svelte';
+	import { serverLoading } from '$lib/stores/server.svelte';
 	import { config } from '$lib/stores/settings.svelte';
 	import { isMobile } from '$lib/stores/viewport.svelte';
 	import { parseFilesToMessageExtras } from '$lib/utils/browser-only';
@@ -59,7 +59,6 @@
 	);
 	let activeErrorDialog = $derived(errorDialog());
 	let isServerLoading = $derived(serverLoading());
-	let hasPropsError = $derived(!!serverError());
 	let isCurrentConversationLoading = $derived(isLoading() || isChatStreaming());
 	let chatFormBottomPosition = $derived.by(() => {
 		if (!isMobile.current) return '1rem';
@@ -412,7 +411,7 @@
 
 			<ChatScreenForm
 				class="pointer-events-auto conversation-chat-form"
-				disabled={hasPropsError || isEditing()}
+				disabled={isEditing()}
 				{initialMessage}
 				isLoading={isCurrentConversationLoading}
 				onFileRemove={fileUpload.handleFileRemove}

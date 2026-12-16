@@ -18,6 +18,11 @@ import { ModelsService } from '$lib/services/models.service';
 import { PropsService } from '$lib/services/props.service';
 import { conversationsStore } from '$lib/stores/conversations.svelte';
 import { isRouterMode, serverStore } from '$lib/stores/server.svelte';
+import {
+	isOnlineCopilotModel,
+	ONLINE_COPILOT_MODEL,
+	withOnlineCopilotModel
+} from '$lib/neuria/online-copilot';
 import { getAuthHeaders, TTLCache } from '$lib/utils';
 import {
 	detectThinkingSupport,
@@ -224,11 +229,14 @@ class ModelsStore {
 	 */
 
 	isModelLoaded(modelId: string): boolean {
+		if (isOnlineCopilotModel(modelId)) return true;
+
 		const model = this.routerModels.find((m) => m.id === modelId);
 
 		return (
 			model?.status.value === ServerModelStatus.LOADED ||
-			model?.status.value === ServerModelStatus.SLEEPING
+			model?.status.value === ServerModelStatus.SLEEPING ||
+			(!isRouterMode() && modelId === this.singleModelName)
 		);
 	}
 
@@ -379,10 +387,11 @@ class ModelsStore {
 				this.models = await this.fetchModelModeInternal();
 			}
 		} catch (error) {
-			this.models = [];
+			this.models = [ONLINE_COPILOT_MODEL];
+			this.routerModels = [];
+			this.selectedModelId = ONLINE_COPILOT_MODEL.id;
+			this.selectedModelName = ONLINE_COPILOT_MODEL.model;
 			this.error = error instanceof Error ? error.message : 'Failed to load models';
-
-			throw error;
 		} finally {
 			this.loading = false;
 		}
@@ -403,7 +412,7 @@ class ModelsStore {
 	private buildModelOptions(
 		response: ApiModelListResponse | ApiRouterModelsListResponse
 	): ModelOption[] {
-		return response.data.map((item: ApiModelDataEntry, index: number) => {
+		const options: ModelOption[] = response.data.map((item: ApiModelDataEntry, index: number) => {
 			const details = response.models?.[index];
 			const rawCapabilities = Array.isArray(details?.capabilities) ? details?.capabilities : [];
 			const displayNameSource =
@@ -424,6 +433,8 @@ class ModelsStore {
 				tags: item.tags ?? []
 			};
 		});
+
+		return withOnlineCopilotModel(options);
 	}
 
 	/**
@@ -462,6 +473,8 @@ class ModelsStore {
 	 * @returns Props data or null if fetch failed or model not loaded
 	 */
 	async fetchModelProps(modelId: string): Promise<ApiLlamaCppServerProps | null> {
+		if (isOnlineCopilotModel(modelId)) return null;
+
 		const cached = this.modelPropsCache.get(modelId);
 
 		if (cached) return cached;

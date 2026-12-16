@@ -111,13 +111,13 @@
 						({serverError()}).
 					</p>
 					<p class="opacity-90">
-						1) Para usar os modelos Cloud scraping, descarrega e abre o <strong
+						O Copilot online continua disponível sem a ponte. Para usar outros modelos Cloud
+						scraping, OpenCode, Ollama ou GGUF, descarrega e abre o <strong
 							>Neuria-Bridge.exe</strong
 						>. Quando a janela indicar que está ativa, clica em
 						<strong>Permitir &amp; Ligar Ponte</strong>.
 						<br />
-						2) Se o navegador pedir autorização de rede local, permite-a. OpenCode, Ollama e GGUF continuam
-						a precisar da ponte completa.
+						Se o navegador pedir autorização de rede local, permite-a.
 					</p>
 				</Alert.Description>
 			{/if}
