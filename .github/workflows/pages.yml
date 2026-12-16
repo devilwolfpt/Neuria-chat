@@ -31,8 +31,21 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Prepare Android SDK
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Package Windows bridge download
         run: node scripts/package-neuria-bridge.mjs
+
+      - name: Package Android bridge APK
+        run: node scripts/package-neuria-mobile.mjs
 
       - name: Build
         run: npm run build

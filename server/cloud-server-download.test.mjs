@@ -20,7 +20,30 @@ after(async () => {
 test('health endpoint confirms the downloaded bridge is ready', async () => {
 	const response = await fetch(`${origin}/health`);
 	assert.equal(response.status, 200);
-	assert.deepEqual(await response.json(), { status: 'ok' });
+	assert.equal((await response.json()).status, 'ok');
+});
+
+test('Office, AreaWay and Neuria share compatible API aliases', async () => {
+	for (const [prefix, path] of [
+		['office', '/api/office/status'],
+		['areaway', '/api/areaway/status'],
+		['neuria', '/api/neuria/status']
+	]) {
+		const response = await fetch(`${origin}${path}`);
+		const body = await response.json();
+		assert.equal(response.status, 200);
+		assert.equal(body.status, 'ok');
+		assert.ok(
+			body.apps.includes(
+				prefix === 'areaway' ? 'area-way' : prefix === 'office' ? 'neuria-office' : 'neuria-chat'
+			)
+		);
+		assert.equal(body.api, 'neuria-openai-compatible-v1');
+	}
+
+	const models = await fetch(`${origin}/api/office/models`);
+	assert.equal(models.status, 200);
+	assert.equal((await models.json()).data.length, 4);
 });
 
 test('props endpoint exposes valid router properties for cloud models', async () => {

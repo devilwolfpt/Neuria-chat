@@ -1,0 +1,6 @@
+<resources>
+	<string name="app_name">Ponte Neuria</string>
+	<string name="notification_channel_name">Ponte Neuria ativa</string>
+	<string name="notification_title">Ponte Neuria a correr</string>
+	<string name="notification_text">Disponível em http://:5174</string>
+</resources>

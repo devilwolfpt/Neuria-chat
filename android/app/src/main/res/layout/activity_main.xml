@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="#09090b"
+	android:fillViewport="true">
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:padding="24dp">
+		<TextView
+			android:text="Ponte Neuria"
+			android:textColor="#fafafa"
+			android:textSize="30sp"
+			android:textStyle="bold"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" />
+		<TextView
+			android:text="Liga Chat, Office e AreaWay a todos os modelos disponíveis neste dispositivo."
+			android:textColor="#a1a1aa"
+			android:textSize="15sp"
+			android:layout_marginTop="8dp"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+		<Button
+			android:id="@+id/startButton"
+			android:text="Iniciar ponte"
+			android:layout_marginTop="20dp"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+		<TextView
+			android:id="@+id/statusText"
+			android:text="Ponte parada"
+			android:textColor="#d4d4d8"
+			android:textSize="16sp"
+			android:layout_marginTop="16dp"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+		<TextView
+			android:text="Ollama (opcional)"
+			android:textColor="#fafafa"
+			android:layout_marginTop="24dp"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" />
+		<EditText
+			android:id="@+id/ollamaUrl"
+			android:hint="http://192.168.1.20:11434"
+			android:textColor="#fafafa"
+			android:textColorHint="#71717a"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+		<TextView
+			android:text="OpenCode / GGUF / outro servidor OpenAI (opcional)"
+			android:textColor="#fafafa"
+			android:layout_marginTop="16dp"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" />
+		<EditText
+			android:id="@+id/openaiUrl"
+			android:hint="http://192.168.1.20:5174"
+			android:textColor="#fafafa"
+			android:textColorHint="#71717a"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+		<Button
+			android:id="@+id/saveButton"
+			android:text="Guardar configurações"
+			android:layout_marginTop="16dp"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content" />
+	</LinearLayout>
+</ScrollView>

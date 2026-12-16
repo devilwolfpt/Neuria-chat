@@ -29,6 +29,10 @@
 					inicia ou para.
 				</p>
 				<p>
+					No Android, descarrega o APK, inicia a ponte e configura o URL da rede local (por exemplo,
+					<code>http://192.168.1.20:5174</code>) nas aplicações Neuria.
+				</p>
+				<p>
 					Windows 10/11 x64. Chrome ou Edge é necessário para Gemini Web e ChatGPT Web. O executável
 					inclui apenas os componentes locais da ponte, não o site Neuria. Os componentes são
 					extraídos para o PC e podem ser inspecionados; um EXE não protege totalmente o código
@@ -50,6 +54,14 @@
 				>
 					<Download class="size-4" />
 					Descarregar ZIP
+				</a>
+				<a
+					href="{base}/downloads/bridge/Neuria-Bridge.apk"
+					download="Neuria-Bridge.apk"
+					class="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 px-4 py-2 text-sm font-semibold text-violet-200 hover:bg-violet-500/10"
+				>
+					<Download class="size-4" />
+					Android APK
 				</a>
 			</div>
 		</Dialog.Content>

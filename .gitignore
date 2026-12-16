@@ -46,6 +46,11 @@ tests/**/__screenshots__/
 !.vscode/extensions.json
 .idea/
 *.log
+
+# Android Gradle build artifacts
+android/.gradle/
+android/build/
+android/app/build/
 npm-debug.log*
 modelos/*.gguf
 

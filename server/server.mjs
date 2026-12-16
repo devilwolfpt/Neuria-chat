@@ -101,7 +101,11 @@ function ollamaCandidates() {
 function startOllama() {
 	const [exe] = ollamaCandidates();
 	try {
-		const child = spawn(exe || 'ollama', ['serve'], { detached: true, stdio: 'ignore', windowsHide: true });
+		const child = spawn(exe || 'ollama', ['serve'], {
+			detached: true,
+			stdio: 'ignore',
+			windowsHide: true
+		});
 		child.on('error', () => {});
 		child.unref();
 		return exe || 'ollama (PATH)';
@@ -184,7 +188,8 @@ function contextLengthFromInfo(info) {
 function supportsVisionFromInfo(info) {
 	const modelInfo = info?.model_info ?? {};
 	const families = info?.details?.families ?? [];
-	if (Array.isArray(families) && families.some((f) => String(f).toLowerCase() === 'clip')) return true;
+	if (Array.isArray(families) && families.some((f) => String(f).toLowerCase() === 'clip'))
+		return true;
 	return Object.keys(modelInfo).some((key) => {
 		const k = key.toLowerCase();
 		return k.startsWith('clip.') || k.includes('vision') || k.includes('mmproj');
@@ -349,7 +354,13 @@ async function buildProps(modelName) {
 	const isOC = isOpenCodeModel(name);
 	const isGguf = !isCloud && !isOC && gguf.has(name);
 	const info = !isCloud && !isOC && !isGguf && name ? await getModelInfo(name) : null;
-	const nCtx = isCloud ? 32768 : isOC ? 128000 : isGguf ? gguf.nCtx() : (contextLengthFromInfo(info) ?? 8192);
+	const nCtx = isCloud
+		? 32768
+		: isOC
+			? 128000
+			: isGguf
+				? gguf.nCtx()
+				: (contextLengthFromInfo(info) ?? 8192);
 	const vision = supportsVisionFromInfo(info);
 
 	return {
@@ -362,7 +373,13 @@ async function buildProps(modelName) {
 			id_task: 0,
 			is_processing: false,
 			n_ctx: nCtx,
-			next_token: { has_new_line: false, has_next_token: false, n_decoded: 0, n_remain: -1, stopping_word: '' },
+			next_token: {
+				has_new_line: false,
+				has_next_token: false,
+				n_decoded: 0,
+				n_remain: -1,
+				stopping_word: ''
+			},
 			params: baseParams(nCtx),
 			prompt: '',
 			speculative: false
@@ -510,8 +527,21 @@ async function buildModelList(forceOpenCode = false) {
 /* ------------------------------------------------------------------ */
 
 const OPENAI_FIELDS = [
-	'frequency_penalty', 'max_tokens', 'messages', 'model', 'n', 'presence_penalty',
-	'response_format', 'seed', 'stop', 'stream', 'temperature', 'tool_choice', 'tools', 'top_p', 'user'
+	'frequency_penalty',
+	'max_tokens',
+	'messages',
+	'model',
+	'n',
+	'presence_penalty',
+	'response_format',
+	'seed',
+	'stop',
+	'stream',
+	'temperature',
+	'tool_choice',
+	'tools',
+	'top_p',
+	'user'
 ];
 
 function sanitizeChatBody(body) {
@@ -591,7 +621,8 @@ async function proxyChat(request, response) {
 			if (done) break;
 			if (!response.writableEnded) response.write(Buffer.from(value));
 		}
-	} catch {} finally {
+	} catch {
+	} finally {
 		if (!response.writableEnded) response.end();
 	}
 }
@@ -668,18 +699,39 @@ function serveFallback(response, rootDir) {
 }
 
 function handleApi(request, response, pathname, searchParams) {
+	// Shared API aliases used by Neuria Chat, Neuria Office and AreaWay.
+	// Every app can use the canonical OpenAI routes or one of these stable prefixes.
+	const aliases = {
+		'/api/office/status': '/api/bridge/status',
+		'/api/office/models': '/v1/models',
+		'/api/office/chat': '/v1/chat/completions',
+		'/api/areaway/status': '/api/bridge/status',
+		'/api/areaway/models': '/v1/models',
+		'/api/areaway/chat': '/v1/chat/completions',
+		'/api/neuria/status': '/api/bridge/status',
+		'/api/neuria/models': '/v1/models',
+		'/api/neuria/chat': '/v1/chat/completions'
+	};
+	pathname = aliases[pathname] || pathname;
+
 	if (pathname.startsWith('/officify/gguf')) {
 		return handleGgufApi(request, response, pathname, { readBody, sendJson });
 	}
 
 	if (pathname === '/api/bridge/status') {
 		Promise.all([
-			getTags().then((t) => ({ ok: true, count: t.length })).catch(() => ({ ok: false, count: 0 })),
+			getTags()
+				.then((t) => ({ ok: true, count: t.length }))
+				.catch(() => ({ ok: false, count: 0 })),
 			gguf.status().catch(() => ({ engine: false, models: [] })),
-			listOpenCodeModels().then((m) => ({ ok: m.length > 0, count: m.length })).catch(() => ({ ok: false, count: 0 }))
+			listOpenCodeModels()
+				.then((m) => ({ ok: m.length > 0, count: m.length }))
+				.catch(() => ({ ok: false, count: 0 }))
 		]).then(([ollama, ggufSt, opencode]) => {
 			sendJson(response, 200, {
 				status: 'ok',
+				apps: ['neuria-chat', 'neuria-office', 'area-way'],
+				api: 'neuria-openai-compatible-v1',
 				cloud: CLOUD_MODELS.map((m) => m.id),
 				ollama,
 				gguf: { engine: ggufSt.engine, models: ggufSt.models.map((m) => m.id) },
@@ -784,8 +836,10 @@ function handleApi(request, response, pathname, searchParams) {
 		if (request.method === 'DELETE') return sendJson(response, 200, { success: true });
 		return sendJson(response, 404, { error: { message: 'Sem stream guardado' } });
 	}
-	if (pathname === '/tools') return sendJson(response, 403, { error: { message: 'this feature is disabled' } });
-	if (pathname === '/cors-proxy') return sendJson(response, 400, { error: { message: 'CORS proxy desativado' } });
+	if (pathname === '/tools')
+		return sendJson(response, 403, { error: { message: 'this feature is disabled' } });
+	if (pathname === '/cors-proxy')
+		return sendJson(response, 400, { error: { message: 'CORS proxy desativado' } });
 	if (pathname === '/health') return sendJson(response, 200, { status: 'ok' });
 
 	return false;
@@ -796,7 +850,10 @@ const server = http.createServer((request, response) => {
 	response.setHeader('access-control-allow-credentials', 'true');
 	response.setHeader('access-control-allow-private-network', 'true');
 	response.setHeader('vary', 'Origin');
-	response.setHeader('access-control-allow-headers', request.headers['access-control-request-headers'] || '*');
+	response.setHeader(
+		'access-control-allow-headers',
+		request.headers['access-control-request-headers'] || '*'
+	);
 	response.setHeader('access-control-allow-methods', 'GET,POST,PUT,DELETE,OPTIONS');
 
 	if (request.method === 'OPTIONS') {
@@ -841,7 +898,9 @@ const server = http.createServer((request, response) => {
 
 server.on('error', (error) => {
 	if (error.code === 'EADDRINUSE') {
-		console.error(`\n  A porta ${PORT} já está em uso. Define PORT=5175 ou fecha o processo anterior.\n`);
+		console.error(
+			`\n  A porta ${PORT} já está em uso. Define PORT=5175 ou fecha o processo anterior.\n`
+		);
 		process.exit(1);
 	}
 	console.error('[bridge] erro no servidor:', error);
@@ -853,9 +912,23 @@ server.listen(PORT, HOST, async () => {
 	console.log('  Neuria AI Bridge  ->  http://' + HOST + ':' + PORT + '/');
 	console.log('  Interface IA      ->  ' + DIST);
 	console.log('  Cloud (AreaWay)   ->  ' + CLOUD_MODELS.map((m) => m.id).join(', '));
-	console.log('  GGUF              ->  ' + (gguf.list().map((m) => m.id).join(', ') || '(nenhum encontrado)'));
-	const [version, ocModels] = await Promise.all([ensureOllama(), listOpenCodeModels().catch(() => [])]);
-	console.log('  Ollama            ->  ' + (version ? `OK (v${version})` : 'não detetado (opcional)'));
-	console.log('  OpenCode          ->  ' + (ocModels.length ? `${ocModels.length} modelos` : 'não detetado (opcional)'));
+	console.log(
+		'  GGUF              ->  ' +
+			(gguf
+				.list()
+				.map((m) => m.id)
+				.join(', ') || '(nenhum encontrado)')
+	);
+	const [version, ocModels] = await Promise.all([
+		ensureOllama(),
+		listOpenCodeModels().catch(() => [])
+	]);
+	console.log(
+		'  Ollama            ->  ' + (version ? `OK (v${version})` : 'não detetado (opcional)')
+	);
+	console.log(
+		'  OpenCode          ->  ' +
+			(ocModels.length ? `${ocModels.length} modelos` : 'não detetado (opcional)')
+	);
 	console.log('');
 });

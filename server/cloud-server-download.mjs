@@ -185,23 +185,47 @@ export function createCloudBridgeServer() {
 			return;
 		}
 
-		if (request.method === 'GET' && url.pathname === '/health') {
-			sendJson(response, 200, { status: 'ok' });
+		const sharedAliases = new Map([
+			['/api/office/status', '/api/bridge/status'],
+			['/api/office/models', '/v1/models'],
+			['/api/office/chat', '/v1/chat/completions'],
+			['/api/areaway/status', '/api/bridge/status'],
+			['/api/areaway/models', '/v1/models'],
+			['/api/areaway/chat', '/v1/chat/completions'],
+			['/api/neuria/status', '/api/bridge/status'],
+			['/api/neuria/models', '/v1/models'],
+			['/api/neuria/chat', '/v1/chat/completions']
+		]);
+		const normalizedPath = sharedAliases.get(url.pathname) || url.pathname;
+
+		if (request.method === 'GET' && normalizedPath === '/health') {
+			sendJson(response, 200, { status: 'ok', name: 'Neuria Cloud Bridge' });
 			return;
 		}
-		if (request.method === 'GET' && url.pathname === '/api/bridge/status') {
-			sendJson(response, 200, { status: 'ok', cloud: CLOUD_MODELS.map((model) => model.id) });
+		if (request.method === 'GET' && normalizedPath === '/api/bridge/status') {
+			sendJson(response, 200, {
+				status: 'ok',
+				apps: ['neuria-chat', 'neuria-office', 'area-way'],
+				api: 'neuria-openai-compatible-v1',
+				cloud: CLOUD_MODELS.map((model) => model.id),
+				ollama: { ok: false, count: 0 },
+				gguf: { engine: false, models: [] },
+				opencode: { ok: false, count: 0 }
+			});
 			return;
 		}
-		if (request.method === 'GET' && url.pathname === '/props') {
+		if (request.method === 'GET' && normalizedPath === '/props') {
 			sendJson(response, 200, bridgeProps(url.searchParams.get('model') || ''));
 			return;
 		}
-		if (request.method === 'GET' && (url.pathname === '/v1/models' || url.pathname === '/models')) {
+		if (
+			request.method === 'GET' &&
+			(normalizedPath === '/v1/models' || normalizedPath === '/models')
+		) {
 			sendJson(response, 200, modelList());
 			return;
 		}
-		if (request.method === 'GET' && url.pathname === '/models/sse') {
+		if (request.method === 'GET' && normalizedPath === '/models/sse') {
 			response.writeHead(200, {
 				'cache-control': 'no-cache, no-transform',
 				connection: 'keep-alive',
@@ -218,7 +242,7 @@ export function createCloudBridgeServer() {
 			response.on('close', () => clearInterval(heartbeat));
 			return;
 		}
-		if (request.method === 'POST' && url.pathname === '/v1/chat/completions') {
+		if (request.method === 'POST' && normalizedPath === '/v1/chat/completions') {
 			readJson(request)
 				.then((body) => {
 					if (!isCloudModel(body?.model)) {
@@ -232,11 +256,11 @@ export function createCloudBridgeServer() {
 				);
 			return;
 		}
-		if (request.method === 'POST' && url.pathname === '/v1/chat/completions/control') {
+		if (request.method === 'POST' && normalizedPath === '/v1/chat/completions/control') {
 			sendJson(response, 200, { success: true });
 			return;
 		}
-		if (request.method === 'GET' && url.pathname === '/') {
+		if (request.method === 'GET' && normalizedPath === '/') {
 			sendJson(response, 200, {
 				name: 'Neuria Cloud Bridge',
 				status: 'ok',
