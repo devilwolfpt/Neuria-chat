@@ -5,15 +5,6 @@
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import { SidebarNavigation } from '$lib/components/app';
-	import RightRail from '$lib/officify/RightRail.svelte';
-	import SearchPalette from '$lib/officify/SearchPalette.svelte';
-	import DialogNeuriaBridgeSettings from '$lib/neuria/DialogNeuriaBridgeSettings.svelte';
-	import DialogPageSource from '$lib/neuria/DialogPageSource.svelte';
-	import DialogSkillsManager from '$lib/neuria/DialogSkillsManager.svelte';
-	import { installAreaWayHandoffListener } from '$lib/neuria/areaway-handoff';
-	import { installBrowserPageListener } from '$lib/neuria/page-source.svelte';
-	import { neuriaUi } from '$lib/neuria/ui.svelte';
-	import { toast } from 'svelte-sonner';
 	import { PwaMetaTags, PwaRefreshAlert } from '$lib/components/pwa';
 	import * as Tooltip from '$lib/components/ui/tooltip';
 	import { AUTHORIZATION_HEADER, BEARER_PREFIX, TOOLTIP_DELAY_DURATION } from '$lib/constants';
@@ -22,6 +13,14 @@
 	import { ROUTES } from '$lib/constants/routes';
 	import { useKeyboardShortcuts } from '$lib/hooks/use-keyboard-shortcuts.svelte';
 	import { usePwa } from '$lib/hooks/use-pwa.svelte';
+	import { installAreaWayHandoffListener } from '$lib/neuria/areaway-handoff';
+	import DialogNeuriaBridgeSettings from '$lib/neuria/DialogNeuriaBridgeSettings.svelte';
+	import DialogPageSource from '$lib/neuria/DialogPageSource.svelte';
+	import DialogSkillsManager from '$lib/neuria/DialogSkillsManager.svelte';
+	import { installBrowserPageListener } from '$lib/neuria/page-source.svelte';
+	import { neuriaUi } from '$lib/neuria/ui.svelte';
+	import RightRail from '$lib/officify/RightRail.svelte';
+	import SearchPalette from '$lib/officify/SearchPalette.svelte';
 	import { RouterService } from '$lib/services/router.service';
 	import { buildInfoStore } from '$lib/stores/build-info.svelte';
 	import { chatStore } from '$lib/stores/chat.svelte';
@@ -35,6 +34,7 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { untrack } from 'svelte';
 	import { onMount } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import { Toaster } from 'svelte-sonner';
 	import { pwaAssetsHead } from 'virtual:pwa-assets/head';
 
@@ -145,12 +145,22 @@
 		// so the user sees each conv that has a live inference, even ones not opened yet
 		void chatStore.syncRemoteRunningStreams();
 
-		const stopHandoff = installAreaWayHandoffListener(() => {
-			toast.success('Conversa importada do AreaWay!');
-		});
+		const stopHandoff = installAreaWayHandoffListener(
+			() => {
+				toast.success('Conversa importada do AreaWay!');
+			},
+			(error) => {
+				toast.error(
+					error instanceof Error
+						? `Falha ao importar ou enviar a pergunta do AreaWay: ${error.message}`
+						: 'Falha ao importar ou enviar a pergunta do AreaWay.'
+				);
+			}
+		);
 		const stopPageSource = installBrowserPageListener((p) => {
 			toast.success(`Código-fonte recebido: ${p.title}`);
 		});
+
 		return () => {
 			stopHandoff();
 			stopPageSource();
