@@ -7,13 +7,16 @@ Não inclui a interface nem o restante projeto do site.
 INSTALAÇÃO E ARRANQUE
 ---------------------
 1. Abre Neuria-Bridge.exe com duplo clique.
-2. Volta ao site Neuria e clica em Permitir & Ligar Ponte.
-3. Para parar a ponte, abre novamente Neuria-Bridge.exe.
+2. A ponte inicia em segundo plano e a janela tem um botão para abrir a Neuria
+   Chat diretamente, sem digitalizar ou copiar links.
+3. Fecha a janela para a recolher para a área de notificação do Windows.
+4. Usa o ícone da Neuria junto ao relógio (ou na seta de ícones ocultos) para
+   abrir a aplicação, iniciar/parar a ponte, abrir o site ou sair.
 
-A janela do executável mostra as etapas da ativação. Se encontrar uma instância
-antiga da Ponte Neuria, pode pará-la; abre o EXE novamente para iniciar a nova
-instância. A ponte corre em segundo plano em http://127.0.0.1:5174, sem deixar
-um terminal aberto. Os componentes são extraídos para a pasta local de dados.
+A aplicação instala uma cópia em %LOCALAPPDATA%\Neuria\CloudBridge e ativa
+o arranque com o Windows por predefinição. Podes desativar essa opção na janela
+ou no menu do ícone. A ponte corre em http://127.0.0.1:5174, sem deixar um
+terminal aberto.
 
 Chrome ou Edge instalado é necessário para Gemini Web e ChatGPT Web. Copilot
 pode funcionar sem esses browsers.
@@ -27,5 +30,5 @@ NOTAS DE PRIVACIDADE
 - A ponte corre no teu próprio PC e só escuta em 127.0.0.1 (localhost).
 - O tráfego de conversas dos modelos cloud vai para os respetivos fornecedores.
 - A ponte não inclui o código-fonte do site Neuria.
-- O processo termina quando desligas a ponte, fechas sessão no Windows ou
-  desligas o PC.
+- “Parar ponte” interrompe o servidor; “Sair e parar” também fecha a aplicação.
+- Fechar apenas a janela mantém a aplicação e a ponte disponíveis na bandeja.

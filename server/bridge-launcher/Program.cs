@@ -2,14 +2,17 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
+using Microsoft.Win32;
 using System.Windows.Forms;
 
 internal static class Program
 {
 	private const string ResourceName = "NeuriaBridge.bridge-package.zip";
 	private const string BridgeUrl = "http://127.0.0.1:5174";
+	internal const string WebsiteUrl = "https://devilwolfpt.github.io/Neuria-chat/";
 	private const string StoppedMarker = "NEURIA_BRIDGE_STOPPED";
 	private const string NotRunningMarker = "NEURIA_BRIDGE_NOT_RUNNING";
+	private const string StartupValueName = "NeuriaBridge";
 
 	private static string BridgeDirectory =>
 		Path.Combine(
@@ -17,52 +20,86 @@ internal static class Program
 			"Neuria",
 			"CloudBridge"
 		);
+	private static string InstalledLauncherPath => Path.Combine(BridgeDirectory, "Neuria-Bridge.exe");
 
 	[STAThread]
-	private static int Main()
+	private static int Main(string[] args)
 	{
 		ApplicationConfiguration.Initialize();
 		using var mutex = new Mutex(true, @"Local\NeuriaCloudBridgeLauncher", out var isFirstInstance);
 		if (!isFirstInstance)
 		{
-			MessageBox.Show(
-				"A ponte já está a iniciar ou a parar. Aguarda alguns segundos.",
-				"Ponte Neuria",
-				MessageBoxButtons.OK,
-				MessageBoxIcon.Information
-			);
 			return 0;
 		}
 
-		Application.Run(new BridgeProgressForm());
-		mutex.ReleaseMutex();
-		return 0;
+		try
+		{
+			InstallLauncher();
+			EnsureDefaultStartupPreference();
+			Application.Run(new BridgeDashboardForm(args.Contains("--background", StringComparer.OrdinalIgnoreCase)));
+			return 0;
+		}
+		catch (Exception error)
+		{
+			MessageBox.Show(error.Message, "Ponte Neuria", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			return 1;
+		}
+		finally
+		{
+			mutex.ReleaseMutex();
+		}
 	}
 
-	internal static string ToggleBridge(IProgress<string> progress)
+	internal static bool IsStartupEnabled()
 	{
-		progress.Report("A procurar e parar uma instância antiga...");
-		var stopOutput = RunEmbeddedStopScript();
-		if (stopOutput.Contains(StoppedMarker, StringComparison.Ordinal))
-		{
-			progress.Report("A confirmar que a ponte antiga parou...");
-			if (!WaitForBridgeState(expectedRunning: false, TimeSpan.FromSeconds(10)))
-			{
-				throw new InvalidOperationException(
-					$"A ponte antiga continua a responder em {BridgeUrl} após o pedido para parar."
-				);
-			}
+		using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
+		return key?.GetValue(StartupValueName) is string;
+	}
 
-			return "Ponte antiga parada. Para iniciar a nova versão, abre novamente o Neuria-Bridge.exe.";
+	internal static void SetStartupEnabled(bool enabled)
+	{
+		using var preferences = Registry.CurrentUser.CreateSubKey(@"Software\Neuria\CloudBridge");
+		preferences.SetValue("StartWithWindows", enabled ? 1 : 0, RegistryValueKind.DWord);
+
+		using var startup = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
+		if (enabled)
+		{
+			startup.SetValue(StartupValueName, $"\"{InstalledLauncherPath}\" --background", RegistryValueKind.String);
+		}
+		else
+		{
+			startup.DeleteValue(StartupValueName, throwOnMissingValue: false);
+		}
+	}
+
+	private static void EnsureDefaultStartupPreference()
+	{
+		using var preferences = Registry.CurrentUser.CreateSubKey(@"Software\Neuria\CloudBridge");
+		if (preferences.GetValue("StartWithWindows") is null)
+		{
+			SetStartupEnabled(true);
+			return;
 		}
 
-		if (!stopOutput.Contains(NotRunningMarker, StringComparison.Ordinal))
+		SetStartupEnabled(Convert.ToInt32(preferences.GetValue("StartWithWindows")) == 1);
+	}
+
+	private static void InstallLauncher()
+	{
+		var currentPath = Environment.ProcessPath
+			?? throw new InvalidOperationException("Não foi possível determinar o caminho da aplicação.");
+		Directory.CreateDirectory(BridgeDirectory);
+		if (!string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(InstalledLauncherPath), StringComparison.OrdinalIgnoreCase))
 		{
-			throw new InvalidOperationException(
-				string.IsNullOrWhiteSpace(stopOutput)
-					? "Não foi possível determinar o estado da ponte."
-					: stopOutput.Trim()
-			);
+			File.Copy(currentPath, InstalledLauncherPath, overwrite: true);
+		}
+	}
+
+	internal static string StartBridge(IProgress<string> progress)
+	{
+		if (IsBridgeHealthy())
+		{
+			return "Ponte ativa e pronta para ligação.";
 		}
 
 		progress.Report("A extrair os componentes da ponte...");
@@ -75,7 +112,33 @@ internal static class Program
 		progress.Report("Processo iniciado; a aguardar resposta da ponte...");
 		WaitForBridgeStartup(TimeSpan.FromSeconds(30), startOutput);
 
-		return $"Ponte iniciada em segundo plano.\n\nVolta ao site e clica em “Permitir & Ligar Ponte”. Para parar, abre novamente o Neuria-Bridge.exe.";
+		return $"Ponte ativa em {BridgeUrl}.";
+	}
+
+	internal static string StopBridge(IProgress<string> progress)
+	{
+		progress.Report("A parar a ponte...");
+		var stopOutput = RunEmbeddedStopScript();
+		if (stopOutput.Contains(NotRunningMarker, StringComparison.Ordinal))
+		{
+			return "A ponte já estava parada.";
+		}
+		if (!stopOutput.Contains(StoppedMarker, StringComparison.Ordinal))
+		{
+			throw new InvalidOperationException(
+				string.IsNullOrWhiteSpace(stopOutput)
+					? "Não foi possível determinar o estado da ponte."
+					: stopOutput.Trim()
+			);
+		}
+		if (!WaitForBridgeState(expectedRunning: false, TimeSpan.FromSeconds(10)))
+		{
+			throw new InvalidOperationException(
+				$"A ponte continua a responder em {BridgeUrl} após o pedido para parar."
+			);
+		}
+
+		return "Ponte parada.";
 	}
 
 	private static string RunEmbeddedStopScript()
@@ -110,7 +173,7 @@ internal static class Program
 		archive.ExtractToDirectory(BridgeDirectory, overwriteFiles: true);
 	}
 
-	private static bool IsBridgeHealthy()
+	internal static bool IsBridgeHealthy()
 	{
 		try
 		{

@@ -16,8 +16,7 @@
 			<Dialog.Header>
 				<Dialog.Title>Descarregar a Ponte Neuria</Dialog.Title>
 				<Dialog.Description>
-					A janela mostra o progresso da ativação e permite parar uma instância antiga da ponte sem
-					abrir o terminal.
+					Gere a ponte a partir da janela ou do ícone na área de notificação do Windows.
 				</Dialog.Description>
 			</Dialog.Header>
 			<Dialog.Close
@@ -30,12 +29,17 @@
 			<div class="space-y-3 text-sm text-muted-foreground">
 				<ol class="list-inside list-decimal space-y-2">
 					<li>Descarrega e abre <strong>Neuria-Bridge.exe</strong>.</li>
-					<li>A página verifica a ponte automaticamente a cada 5 segundos.</li>
-					<li>Para parar a ponte, abre novamente o <strong>Neuria-Bridge.exe</strong>.</li>
+					<li>
+						Usa <strong>Abrir Neuria Chat</strong> na aplicação para abrir o site diretamente.
+					</li>
+					<li>Fecha a janela para a recolher para a bandeja; o ícone permite iniciar ou parar.</li>
+					<li>
+						O arranque com o Windows fica ativo por predefinição e pode ser desligado na aplicação.
+					</li>
 				</ol>
 				<p>
-					A ponte corre em segundo plano no teu PC; o executável mostra uma confirmação quando
-					inicia ou para.
+					Escolhe <strong>Sair e parar</strong> para parar a ponte e fechar a aplicação. Fechar apenas
+					a janela mantém a ponte em segundo plano.
 				</p>
 				<p>
 					No Android, descarrega o APK, inicia a ponte e configura o URL da rede local (por exemplo,
@@ -62,7 +66,7 @@
 					class="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
 				>
 					<Download class="size-4" />
-					Descarregar ZIP
+					Descarregar EXE
 				</a>
 				<a
 					href="{base}/downloads/bridge/Neuria-Bridge.apk"
