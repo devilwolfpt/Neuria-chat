@@ -379,7 +379,7 @@
 
 		<div
 			class={[
-				'pointer-events-none md:sticky fixed  mt-auto transition-all duration-200',
+				'pointer-events-none fixed z-10 transition-all duration-200',
 				device.isStandalone
 					? 'right-3 left-3'
 					: device.isIOSSafari
