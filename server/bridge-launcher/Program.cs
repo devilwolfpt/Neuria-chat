@@ -8,13 +8,14 @@ using System.Windows.Forms;
 internal static class Program
 {
 	private const string ResourceName = "NeuriaBridge.bridge-package.zip";
-	private const string BridgeUrl = "http://127.0.0.1:5174";
+	internal const string BridgeUrl = "http://127.0.0.1:5174";
 	internal const string WebsiteUrl = "https://devilwolfpt.github.io/Neuria-chat/";
 	private const string StoppedMarker = "NEURIA_BRIDGE_STOPPED";
 	private const string NotRunningMarker = "NEURIA_BRIDGE_NOT_RUNNING";
 	private const string StartupValueName = "NeuriaBridge";
+	private const string ActivationEventName = @"Local\NeuriaCloudBridgeActivate";
 
-	private static string BridgeDirectory =>
+	internal static string BridgeDirectory =>
 		Path.Combine(
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
 			"Neuria",
@@ -26,17 +27,39 @@ internal static class Program
 	private static int Main(string[] args)
 	{
 		ApplicationConfiguration.Initialize();
+		using var activationSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ActivationEventName);
 		using var mutex = new Mutex(true, @"Local\NeuriaCloudBridgeLauncher", out var isFirstInstance);
 		if (!isFirstInstance)
 		{
+			activationSignal.Set();
 			return 0;
 		}
 
+		CancellationTokenSource? activationCancellation = null;
+		Task? activationListener = null;
 		try
 		{
 			InstallLauncher();
 			EnsureDefaultStartupPreference();
-			Application.Run(new BridgeDashboardForm(args.Contains("--background", StringComparer.OrdinalIgnoreCase)));
+			using var form = new BridgeMainForm(args.Contains("--background", StringComparer.OrdinalIgnoreCase));
+			_ = form.Handle;
+			activationCancellation = new CancellationTokenSource();
+			activationListener = Task.Run(() =>
+			{
+				var waitHandles = new WaitHandle[] { activationSignal, activationCancellation.Token.WaitHandle };
+				while (WaitHandle.WaitAny(waitHandles) == 0)
+				{
+					try
+					{
+						form.BeginInvoke(form.ActivateFromSecondLaunch);
+					}
+					catch (InvalidOperationException) when (form.IsDisposed || activationCancellation.IsCancellationRequested)
+					{
+						return;
+					}
+				}
+			});
+			Application.Run(form);
 			return 0;
 		}
 		catch (Exception error)
@@ -46,6 +69,9 @@ internal static class Program
 		}
 		finally
 		{
+			activationCancellation?.Cancel();
+			activationListener?.GetAwaiter().GetResult();
+			activationCancellation?.Dispose();
 			mutex.ReleaseMutex();
 		}
 	}

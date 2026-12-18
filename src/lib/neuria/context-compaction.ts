@@ -33,20 +33,22 @@ const META_PREFIX = 'neuria.convmeta.';
 
 function emptyMeta(): ConversationNeuriaMeta {
 	return {
-		lastModel: null,
-		turnsSinceCompaction: 0,
-		compactedContext: '',
+		cloudSessions: {},
 		compactedAt: 0,
 		compactedByModel: '',
-		cloudSessions: {},
-		messageSources: {}
+		compactedContext: '',
+		lastModel: null,
+		messageSources: {},
+		turnsSinceCompaction: 0
 	};
 }
 
 export function getConvMeta(convId: string): ConversationNeuriaMeta {
 	if (!convId || typeof localStorage === 'undefined') return emptyMeta();
+
 	try {
 		const raw = JSON.parse(localStorage.getItem(META_PREFIX + convId) || '{}');
+
 		return {
 			...emptyMeta(),
 			...raw,
@@ -60,6 +62,7 @@ export function getConvMeta(convId: string): ConversationNeuriaMeta {
 
 export function saveConvMeta(convId: string, meta: ConversationNeuriaMeta): void {
 	if (!convId || typeof localStorage === 'undefined') return;
+
 	try {
 		localStorage.setItem(META_PREFIX + convId, JSON.stringify(meta));
 	} catch {}
@@ -70,7 +73,9 @@ export function updateConvMeta(
 	updater: (prev: ConversationNeuriaMeta) => ConversationNeuriaMeta
 ): ConversationNeuriaMeta {
 	const next = updater(getConvMeta(convId));
+
 	saveConvMeta(convId, next);
+
 	return next;
 }
 
@@ -90,17 +95,21 @@ export function parseCompactedContext(rawText: string): {
 
 	let cleanText = text.replace(fullRegex, (_, inner: string) => {
 		const trimmed = String(inner || '').trim();
+
 		if (trimmed) extracted.push(trimmed);
+
 		return '';
 	});
 
 	// While streaming: hide an unclosed leading/trailing `#context!#&...` block until it closes
 	const openIdx = cleanText.indexOf(CONTEXT_MARKER);
+
 	if (openIdx !== -1) {
 		cleanText = cleanText.slice(0, openIdx).trimEnd();
 	}
 
 	cleanText = cleanText.replace(/^\s*\n+/, '').trim();
+
 	return {
 		cleanText,
 		compactedContext: extracted.join('\n\n').trim(),
@@ -116,14 +125,17 @@ export function shouldCompactContext(
 	existingMessageCount: number
 ): { needed: boolean; reason: CompactionReason; meta: ConversationNeuriaMeta } {
 	const meta = getConvMeta(convId);
+
 	if (existingMessageCount > 0 && meta.lastModel && targetModel && meta.lastModel !== targetModel) {
-		return { needed: true, reason: 'model-switch', meta };
+		return { meta, needed: true, reason: 'model-switch' };
 	}
+
 	// Every 5th assistant response (turnsSinceCompaction reaches 4 before the 5th answer completes)
 	if (existingMessageCount > 0 && meta.turnsSinceCompaction >= 4) {
-		return { needed: true, reason: 'periodic-5', meta };
+		return { meta, needed: true, reason: 'periodic-5' };
 	}
-	return { needed: false, reason: null, meta };
+
+	return { meta, needed: false, reason: null };
 }
 
 export function buildCompactionInstruction(reason: CompactionReason, previousContext?: string): string {
@@ -134,6 +146,7 @@ export function buildCompactionInstruction(reason: CompactionReason, previousCon
 		reason === 'model-switch'
 			? 'O utilizador mudou para este modelo a meio da conversa.'
 			: 'Atingimos a marca periódica de 5 respostas na conversa.';
+
 	return (
 		`[INSTRUÇÃO DE COMPACTAÇÃO DE CONTEXTO]\n` +
 		`${why} Antes de responderes ao pedido atual:\n` +

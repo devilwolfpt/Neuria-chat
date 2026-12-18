@@ -10,8 +10,11 @@ INSTALAÇÃO E ARRANQUE
 2. A ponte inicia em segundo plano e a janela tem um botão para abrir a Neuria
    Chat diretamente, sem digitalizar ou copiar links.
 3. Fecha a janela para a recolher para a área de notificação do Windows.
-4. Usa o ícone da Neuria junto ao relógio (ou na seta de ícones ocultos) para
-   abrir a aplicação, iniciar/parar a ponte, abrir o site ou sair.
+4. Clica no ícone da Neuria junto ao relógio (ou na seta de ícones ocultos) para
+   abrir o menu rápido. Escolhe “Abrir aplicação” para o painel completo;
+   também podes iniciar/parar a ponte, abrir o site ou sair pelo menu.
+   Se a aplicação já estiver na bandeja, abrir o EXE outra vez volta a mostrar
+   o painel em vez de iniciar uma segunda cópia.
 
 A aplicação instala uma cópia em %LOCALAPPDATA%\Neuria\CloudBridge e ativa
 o arranque com o Windows por predefinição. Podes desativar essa opção na janela

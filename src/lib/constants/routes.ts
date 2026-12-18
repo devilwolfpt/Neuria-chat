@@ -25,12 +25,12 @@ export const SETTINGS_SECTION_SLUGS = {
 export const ROUTES = {
 	/** Chat base — for dynamic chat URLs use RouterService. */
 	CHAT: '#/chat',
-	/** Officify workspace. */
-	OFFICE: '#/office',
 	/** MCP servers. */
 	MCP_SERVERS: '#/mcp-servers',
 	/** New chat — root with new chat query param. */
 	NEW_CHAT: `?${URL_PARAMS.NEW_CHAT}=true#/`,
+	/** Officify workspace. */
+	OFFICE: '#/office',
 	/** Search — mobile-only full-page conversation search. */
 	SEARCH: '#/search',
 	/** Settings base — for dynamic settings URLs use RouterService. */

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ModelsSelectorDropdown, ModelsSelectorSheet } from '$lib/components/app';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import ModelFolderButton from '$lib/officify/ModelFolderButton.svelte';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import { activeMessages } from '$lib/stores/conversations.svelte';
@@ -9,7 +10,6 @@
 		selectedModelId,
 		selectedModelName
 	} from '$lib/stores/models.svelte';
-	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { isRouterMode } from '$lib/stores/server.svelte';
 	import { isMobile } from '$lib/stores/viewport.svelte';
 
@@ -89,7 +89,9 @@
 
 		if (!isRouter) {
 			const selectedModel = selectedModelName();
+
 			if (isOnlineCopilotModel(selectedModel)) return selectedModel;
+
 			return options.length > 0 ? options[0].model : null;
 		}
 

@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { CheckCircle2, RefreshCw, Server, X } from '@lucide/svelte';
 	import {
+		type EditorSlug,
 		getSavedEditorUrl,
 		resolveEditorBaseUrl,
-		setSavedEditorUrl,
-		type EditorSlug
-	} from './editor-urls';
-	import { API_ORIGIN_STORAGE_KEY } from '$lib/utils/api-origin';
-	import { serverStore } from '$lib/stores/server.svelte';
+		setSavedEditorUrl	} from './editor-urls';
+	import { CheckCircle2, RefreshCw, Server, X } from '@lucide/svelte';
 	import { modelsStore } from '$lib/stores/models.svelte';
+	import { serverStore } from '$lib/stores/server.svelte';
+	import { API_ORIGIN_STORAGE_KEY } from '$lib/utils/api-origin';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -24,6 +23,7 @@
 
 	$effect(() => {
 		if (!open) return;
+
 		try {
 			apiOrigin =
 				localStorage.getItem(API_ORIGIN_STORAGE_KEY) ||
@@ -46,7 +46,9 @@
 				? { targetAddressSpace: 'loopback' }
 				: {};
 			const res = await fetch(`${base}/api/bridge/status`, init);
+
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
 			status = await res.json();
 		} catch (e) {
 			status = null;
@@ -60,6 +62,7 @@
 		e.preventDefault();
 		try {
 			const clean = apiOrigin.trim().replace(/\/+$/, '');
+
 			if (clean) localStorage.setItem(API_ORIGIN_STORAGE_KEY, clean);
 			else localStorage.removeItem(API_ORIGIN_STORAGE_KEY);
 		} catch {}
@@ -69,6 +72,7 @@
 			['slides', slidesUrl],
 			['workspace', workspaceUrl]
 		];
+
 		for (const [slug, val] of pairs) setSavedEditorUrl(slug, val);
 		await checkBridge();
 		await serverStore.fetch();

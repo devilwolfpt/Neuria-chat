@@ -9,8 +9,8 @@
 	} from '$lib/components/app';
 	import * as Sheet from '$lib/components/ui/sheet';
 	import { ServerModelStatus } from '$lib/enums';
-	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { useModelsSelector } from '$lib/hooks/use-models-selector.svelte';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { modelsStore, routerModels } from '$lib/stores/models.svelte';
 	import { modelLoadFraction } from '$lib/utils';
 

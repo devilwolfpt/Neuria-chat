@@ -11,7 +11,9 @@ export interface BrowserPageSource {
 
 export function formatBytes(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
+
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+
 	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
@@ -19,6 +21,7 @@ export function extractPagePreview(html: string, url = '', title = ''): { title:
 	try {
 		const doc = new DOMParser().parseFromString(html, 'text/html');
 		const docTitle = title || doc.title?.trim() || url || 'Página web';
+
 		doc.querySelectorAll('script, style, noscript, svg').forEach((el) => el.remove());
 		const headings = Array.from(doc.querySelectorAll('h1, h2, h3'))
 			.map((h) => h.textContent?.replace(/\s+/g, ' ').trim())
@@ -28,6 +31,7 @@ export function extractPagePreview(html: string, url = '', title = ''): { title:
 			.map((a) => {
 				const label = a.textContent?.replace(/\s+/g, ' ').trim();
 				const href = a.getAttribute('href') || '';
+
 				return label && href ? `- ${label}: ${href}` : '';
 			})
 			.filter(Boolean)
@@ -40,21 +44,25 @@ export function extractPagePreview(html: string, url = '', title = ''): { title:
 			bodyText ? `Conteúdo principal:\n${bodyText}` : '',
 			links.length ? `Ligações relevantes:\n${links.join('\n')}` : ''
 		].filter(Boolean);
-		return { title: docTitle, textPreview: parts.join('\n\n') };
+
+		return { textPreview: parts.join('\n\n'), title: docTitle };
 	} catch {
 		return {
-			title: title || url || 'Página web',
-			textPreview: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 5000)
+			textPreview: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 5000),
+			title: title || url || 'Página web'
 		};
 	}
 }
 
 export function formatPageSourceForModel(page: BrowserPageSource, maxChars = 11000): string {
 	const header = `[CÓDIGO FONTE DA PÁGINA WEB DO BROWSER]\nURL: ${page.url || '(não especificado)'}\nTítulo: ${page.title}\nTamanho original: ${formatBytes(page.sizeBytes)}`;
+
 	if (page.mode === 'raw' || page.html.length <= maxChars) {
 		return `${header}\n\n\`\`\`html\n${page.html.slice(0, maxChars)}\n\`\`\``;
 	}
+
 	const htmlHead = page.html.slice(0, Math.floor(maxChars * 0.45));
+
 	return `${header}\n\n${page.textPreview.slice(0, Math.floor(maxChars * 0.5))}\n\n--- EXCERTO DO HTML ORIGINAL ---\n\`\`\`html\n${htmlHead}\n\`\`\``;
 }
 
@@ -64,19 +72,21 @@ class PageSourceStore {
 
 	setPage(input: { url?: string; title?: string; html: string; mode?: 'smart' | 'raw' }): BrowserPageSource {
 		const html = String(input.html || '');
-		const { title, textPreview } = extractPagePreview(html, input.url, input.title);
+		const { textPreview, title } = extractPagePreview(html, input.url, input.title);
 		const page: BrowserPageSource = {
-			id: `page-${Date.now()}`,
-			url: String(input.url || '').trim(),
-			title,
-			html,
-			textPreview,
-			sizeBytes: new Blob([html]).size,
 			capturedAt: Date.now(),
-			mode: input.mode ?? 'smart'
+			html,
+			id: `page-${Date.now()}`,
+			mode: input.mode ?? 'smart',
+			sizeBytes: new Blob([html]).size,
+			textPreview,
+			title,
+			url: String(input.url || '').trim()
 		};
+
 		this.pending = page;
 		this.lastReceivedAt = Date.now();
+
 		return page;
 	}
 
@@ -92,7 +102,9 @@ class PageSourceStore {
 
 	consume(): BrowserPageSource | null {
 		const current = this.pending;
+
 		this.pending = null;
+
 		return current;
 	}
 }
@@ -104,24 +116,31 @@ export function installBrowserPageListener(onReceived?: (page: BrowserPageSource
 
 	const accept = (data: unknown) => {
 		if (!data || typeof data !== 'object') return;
+
 		const msg = data as Record<string, unknown>;
 		const type = String(msg.type || '');
+
 		if (!['neuria:page-source', 'aw-page-source', 'browser:page-source'].includes(type)) return;
+
 		const payload = (msg.payload && typeof msg.payload === 'object' ? msg.payload : msg) as Record<string, unknown>;
 		const html = String(payload.html || payload.source || payload.content || '');
+
 		if (!html.trim()) return;
+
 		const page = pageSourceStore.setPage({
-			url: String(payload.url || ''),
+			html,
 			title: String(payload.title || ''),
-			html
+			url: String(payload.url || '')
 		});
+
 		onReceived?.(page);
 	};
-
 	const onMessage = (e: MessageEvent) => accept(e.data);
+
 	window.addEventListener('message', onMessage);
 
 	let bc: BroadcastChannel | null = null;
+
 	if (typeof BroadcastChannel !== 'undefined') {
 		bc = new BroadcastChannel('neuria-browser-bridge');
 		bc.onmessage = (e) => accept(e.data);
@@ -131,12 +150,14 @@ export function installBrowserPageListener(onReceived?: (page: BrowserPageSource
 	try {
 		const params = new URLSearchParams(window.location.search);
 		const rawHtml = params.get('page_html');
+
 		if (rawHtml) {
 			const page = pageSourceStore.setPage({
-				url: params.get('page_url') || '',
+				html: rawHtml,
 				title: params.get('page_title') || '',
-				html: rawHtml
+				url: params.get('page_url') || ''
 			});
+
 			onReceived?.(page);
 		}
 	} catch {}

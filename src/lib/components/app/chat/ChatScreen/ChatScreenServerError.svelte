@@ -8,14 +8,20 @@
 
 	function resolveBridgeOrigin(): string {
 		if (typeof window === 'undefined') return 'http://127.0.0.1:5174';
+
 		try {
 			const params = new URLSearchParams(window.location.search);
 			const fromQuery = params.get(API_ORIGIN_QUERY_PARAM)?.trim();
+
 			if (fromQuery) return fromQuery.replace(/\/+$/, '');
+
 			const fromStorage = localStorage.getItem(API_ORIGIN_STORAGE_KEY)?.trim();
+
 			if (fromStorage) return fromStorage.replace(/\/+$/, '');
 		} catch {}
+
 		if (window.location.protocol === 'https:') return 'http://127.0.0.1:5174';
+
 		return window.location.origin;
 	}
 
@@ -28,18 +34,23 @@
 
 	async function pollBridge() {
 		if (polling) return;
+
 		polling = true;
 		try {
 			const origin = resolveBridgeOrigin();
+
 			if (origin) {
 				const isLoopback = /127\.0\.0\.1|localhost/.test(origin);
 				const init: RequestInit & { targetAddressSpace?: string } = isLoopback
 					? { targetAddressSpace: 'loopback' }
 					: {};
 				const response = await fetch(`${origin}/health`, init).catch(() => null);
+
 				if (!response?.ok) throw new Error(`Ponte indisponível em ${origin}`);
 			}
+
 			await serverStore.fetch({ background: true });
+
 			if (!serverError()) await modelsStore.fetch(true).catch(() => {});
 		} catch (error) {
 			console.warn('[bridge] Health check failed:', error);
@@ -55,6 +66,7 @@
 
 	onDestroy(() => {
 		if (pollTimer) clearInterval(pollTimer);
+
 		pollTimer = null;
 	});
 </script>

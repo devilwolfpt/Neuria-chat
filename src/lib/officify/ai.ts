@@ -5,13 +5,17 @@ const MODEL_KEY = 'Officify.model';
 
 function headers(): Record<string, string> {
 	const key = (config().apiKey as string | undefined)?.trim();
+
 	return { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) };
 }
 
 export async function listModels(): Promise<string[]> {
 	const res = await fetch(`${base}/v1/models`, { headers: headers() });
+
 	if (!res.ok) throw new Error(`Não foi possível obter os modelos (${res.status})`);
+
 	const json = await res.json();
+
 	return (json.data ?? json.models ?? []).map((m: { id?: string; name?: string }) => m.id ?? m.name);
 }
 
@@ -26,31 +30,44 @@ export interface ChatMsg {
 /** Streams the text of a chat completion from the local model (Ollama bridge). */
 export async function* streamChat(model: string, messages: ChatMsg[], signal?: AbortSignal, temperature?: number) {
 	const res = await fetch(`${base}/v1/chat/completions`, {
-		method: 'POST',
-		signal,
+		body: JSON.stringify({ messages, model, stream: true, ...(temperature === undefined ? {} : { temperature }) }),
 		headers: headers(),
-		body: JSON.stringify({ model, messages, stream: true, ...(temperature === undefined ? {} : { temperature }) })
+		method: 'POST',
+		signal
 	});
+
 	if (!res.ok || !res.body) {
 		const body = await res.json().catch(() => null);
+
 		throw new Error(body?.error?.message ?? `O modelo respondeu com o erro ${res.status}`);
 	}
+
 	const reader = res.body.getReader();
 	const dec = new TextDecoder();
+
 	let buf = '';
+
 	for (;;) {
 		const { done, value } = await reader.read();
+
 		if (done) return;
+
 		buf += dec.decode(value, { stream: true });
 		const lines = buf.split('\n');
+
 		buf = lines.pop() ?? '';
 		for (const line of lines) {
 			const t = line.trim();
+
 			if (!t.startsWith('data:')) continue;
+
 			const data = t.slice(5).trim();
+
 			if (data === '[DONE]') return;
+
 			try {
 				const piece = JSON.parse(data).choices?.[0]?.delta?.content;
+
 				if (piece) yield piece as string;
 			} catch {
 				/* ignore partial JSON */
@@ -69,23 +86,31 @@ const inline = (s: string) =>
 /** Tiny markdown to HTML converter for text produced by the model. */
 export function mdToHtml(md: string): string {
 	const out: string[] = [];
+
 	let list: 'ul' | 'ol' | null = null;
+
 	const close = () => {
 		if (list) out.push(`</${list}>`);
+
 		list = null;
 	};
+
 	for (const raw of md.replace(/```[a-z]*\n?/g, '').split('\n')) {
 		const l = raw.trim();
+
 		let m;
+
 		if (!l) close();
 		else if ((m = l.match(/^(#{1,3})\s+(.*)/))) {
 			close();
 			out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);
 		} else if ((m = l.match(/^[-*]\s+(.*)/))) {
 			if (list !== 'ul') (close(), out.push('<ul>'), (list = 'ul'));
+
 			out.push(`<li>${inline(m[1])}</li>`);
 		} else if ((m = l.match(/^\d+[.)]\s+(.*)/))) {
 			if (list !== 'ol') (close(), out.push('<ol>'), (list = 'ol'));
+
 			out.push(`<li>${inline(m[1])}</li>`);
 		} else {
 			close();
@@ -93,5 +118,6 @@ export function mdToHtml(md: string): string {
 		}
 	}
 	close();
+
 	return out.join('');
 }

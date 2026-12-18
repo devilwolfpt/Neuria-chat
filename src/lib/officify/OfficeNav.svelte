@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { formatDate, KINDS, officeFiles, type OfficeKind } from './db.svelte';
 	import { ExternalLink, House, MessageSquare } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { ROUTES } from '$lib/constants';
 	import { KIND_TO_SLUG, openEditorInNewTab, resolveEditorBaseUrl } from '$lib/neuria/editor-urls';
-	import { KINDS, officeFiles, formatDate, type OfficeKind } from './db.svelte';
 	import { onMount } from 'svelte';
 
 	let { class: className = '' }: { class?: string } = $props();

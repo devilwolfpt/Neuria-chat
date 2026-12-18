@@ -20,13 +20,13 @@
  *   DIST              pasta com o build estatico  (por omissao ./dist ou a pasta do script)
  */
 
+import { gguf, handleGgufApi } from './gguf-engine.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gguf, handleGgufApi } from './gguf-engine.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 5174);

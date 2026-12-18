@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { FileCode2, Globe, Trash2, Upload, X } from '@lucide/svelte';
 	import { formatBytes, pageSourceStore } from './page-source.svelte';
+	import { FileCode2, Globe, Trash2, Upload, X } from '@lucide/svelte';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -19,20 +19,25 @@
 
 	function attachPage(e: Event) {
 		e.preventDefault();
+
 		if (!htmlInput.trim()) return;
+
 		pageSourceStore.setPage({
-			url: urlInput,
-			title: titleInput,
 			html: htmlInput,
-			mode: pageSourceStore.pending?.mode ?? 'smart'
+			mode: pageSourceStore.pending?.mode ?? 'smart',
+			title: titleInput,
+			url: urlInput
 		});
 		open = false;
 	}
 
 	async function onFilePicked(e: Event) {
 		const f = (e.currentTarget as HTMLInputElement).files?.[0];
+
 		if (!f) return;
+
 		htmlInput = await f.text();
+
 		if (!titleInput) titleInput = f.name;
 	}
 </script>

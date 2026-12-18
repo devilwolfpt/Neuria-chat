@@ -23,6 +23,9 @@
 	import { TooltipSide } from '$lib/enums';
 	import { useKeyboardShortcuts } from '$lib/hooks/use-keyboard-shortcuts.svelte';
 	import { useMarqueeSelection } from '$lib/hooks/use-marquee-selection.svelte';
+	import { neuriaUi } from '$lib/neuria/ui.svelte';
+	import OfficeNav from '$lib/officify/OfficeNav.svelte';
+	import SidebarUser from '$lib/officify/SidebarUser.svelte';
 	import { RouterService } from '$lib/services/router.service';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import {
@@ -33,9 +36,6 @@
 	import { device } from '$lib/stores/device.svelte';
 	import { config } from '$lib/stores/settings.svelte';
 	import { isMobile } from '$lib/stores/viewport.svelte';
-	import { neuriaUi } from '$lib/neuria/ui.svelte';
-	import OfficeNav from '$lib/officify/OfficeNav.svelte';
-	import SidebarUser from '$lib/officify/SidebarUser.svelte';
 	import { circIn } from 'svelte/easing';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
@@ -45,7 +45,7 @@
 		onExpandedChange?: (expanded: boolean) => void;
 	}
 
-	let { onSearchClick = () => {}, onExpandedChange = () => {} }: Props = $props();
+	let { onExpandedChange = () => {}, onSearchClick = () => {} }: Props = $props();
 
 	const { handleKeydown } = useKeyboardShortcuts({
 		activateSearchMode: () => onSearchClick(),

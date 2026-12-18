@@ -1,8 +1,8 @@
 <script lang="ts">
 	let {
+		label,
 		options,
-		value = $bindable(),
-		label
+		value = $bindable()
 	}: { options: { value: string; label: string }[]; value: string; label: string } = $props();
 </script>
 

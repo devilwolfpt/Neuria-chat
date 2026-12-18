@@ -57,5 +57,8 @@ modelos/*.gguf
 server/node_modules/
 server/bridge-launcher/bin/
 server/bridge-launcher/obj/
+server/bridge-rust/target/
+server/bridge-rust/Neuria-Bridge-Rust-layout-fix.exe
 static/downloads/bridge/Neuria-Bridge.exe
+static/downloads/bridge/Neuria-Bridge-Rust.exe
 

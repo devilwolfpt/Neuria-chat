@@ -21,15 +21,6 @@ import {
 import { STREAM_RESUME_RETRY_MS } from '$lib/constants/api-endpoints';
 import { AttachmentType, MimeTypeApplication } from '$lib/enums';
 import {
-	getConvMeta,
-	parseCompactedContext,
-	shouldCompactContext,
-	updateConvMeta,
-	type CloudSourceItem,
-	type CopilotConversationTokens
-} from '$lib/neuria/context-compaction';
-import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
-import {
 	ContinueIntentKind,
 	ErrorDialogType,
 	MessageRole,
@@ -37,6 +28,14 @@ import {
 	ReasoningEffort,
 	StreamConnectionState
 } from '$lib/enums';
+import {
+	type CloudSourceItem,
+	type CopilotConversationTokens,
+	getConvMeta,
+	parseCompactedContext,
+	shouldCompactContext,
+	updateConvMeta} from '$lib/neuria/context-compaction';
+import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 import { ChatService } from '$lib/services/chat.service';
 import { DatabaseService } from '$lib/services/database.service';
 import { agenticStore } from '$lib/stores/agentic.svelte';
@@ -1345,6 +1344,7 @@ class ChatStore {
 
 		const conversationModel = this.getConversationModel(allMessages);
 		const requestedModel = modelOverride || selectedModelName() || conversationModel;
+
 		if (isRouterMode() || isOnlineCopilotModel(requestedModel)) {
 			effectiveModel = requestedModel;
 		}
@@ -1368,13 +1368,13 @@ class ChatStore {
 		const compaction = shouldCompactContext(convId, effectiveModel || '', assistantHistoryCount);
 		const savedMeta = getConvMeta(convId);
 		const activeCloudSession = effectiveModel ? savedMeta.cloudSessions[effectiveModel] : undefined;
+
 		let latestNeuriaMeta: {
 			provider?: string;
 			conversationId?: string | null;
 			conversation?: CopilotConversationTokens | null;
 			sources?: CloudSourceItem[];
 		} | null = null;
-
 		// Tracks the last message created in this flow. Used as the parent for the next
 		// turn's assistant message so createAssistantMessage does not have to read
 		// conversationsStore.activeMessages, which may belong to a different conversation
@@ -1421,6 +1421,7 @@ class ChatStore {
 		};
 		const updateStreamingUI = () => {
 			const visible = parseCompactedContext(streamedContent).cleanText;
+
 			this.setChatStreaming(convId, visible, currentMessageId, effectiveModel);
 			const idx = conversationsStore.findMessageIndex(currentMessageId);
 
@@ -1688,6 +1689,7 @@ class ChatStore {
 				await DatabaseService.updateMessage(messageId, updates);
 			}
 		};
+
 		if (!isOnlineCopilotModel(effectiveModel)) {
 			const perChatOverrides = conversationsStore.getAllMcpServerOverrides();
 			const agenticResult = await agenticStore.runAgenticFlow({
@@ -1724,27 +1726,6 @@ class ChatStore {
 			{
 				...this.getApiOptions(),
 				...(effectiveModel ? { model: effectiveModel } : {}),
-				x_neuria_session: activeCloudSession,
-				x_neuria_compaction: compaction.needed
-					? {
-							needed: true,
-							reason: compaction.reason,
-							previousContext: compaction.meta.compactedContext
-						}
-					: undefined,
-				onReplace: (fullText: string) => {
-					streamedContent = fullText;
-					updateStreamingUI();
-					this.setChatReasoning(convId, false);
-				},
-				onNeuriaMeta: (meta: {
-					provider?: string;
-					conversationId?: string | null;
-					conversation?: CopilotConversationTokens | null;
-					sources?: CloudSourceItem[];
-				}) => {
-					latestNeuriaMeta = { ...latestNeuriaMeta, ...meta };
-				},
 				onChunk: streamCallbacks.onChunk,
 				onComplete: async (
 					finalContent?: string,
@@ -1764,6 +1745,7 @@ class ChatStore {
 					};
 
 					let nextCompacted = parsedCtx.compactedContext;
+
 					if (!nextCompacted && compaction.needed) {
 						const recentLines = allMessages
 							.filter((m) => m.role === MessageRole.USER || m.role === MessageRole.ASSISTANT)
@@ -1773,6 +1755,7 @@ class ChatStore {
 									`${m.role === MessageRole.USER ? 'Utilizador' : 'IA'}: ${(m.content || '').slice(0, 220)}`
 							)
 							.join('\n');
+
 						nextCompacted = [compaction.meta.compactedContext, recentLines]
 							.filter(Boolean)
 							.join('\n---\n')
@@ -1782,15 +1765,17 @@ class ChatStore {
 					const idx = conversationsStore.findMessageIndex(currentMessageId);
 					const currentExtras =
 						idx >= 0 ? (conversationsStore.activeMessages[idx]?.extra ?? []) : [];
+
 					let nextExtras = currentExtras;
+
 					if (nextCompacted) {
 						nextExtras = [
 							...currentExtras,
 							{
-								type: AttachmentType.TEXT,
+								content: nextCompacted,
 								name: 'memoria-contexto.ctx.txt',
 								size: nextCompacted.length,
-								content: nextCompacted
+								type: AttachmentType.TEXT
 							}
 						];
 						updateData.extra = nextExtras;
@@ -1814,27 +1799,32 @@ class ChatStore {
 					await conversationsStore.updateCurrentNode(currentMessageId);
 
 					const usedModel = resolvedModel || effectiveModel || '';
+
 					updateConvMeta(convId, (prev) => {
 						const nextSessions = { ...prev.cloudSessions };
+
 						if (usedModel && (latestNeuriaMeta?.conversationId || latestNeuriaMeta?.conversation)) {
 							nextSessions[usedModel] = {
-								conversationId: latestNeuriaMeta.conversationId ?? undefined,
-								conversation: latestNeuriaMeta.conversation ?? undefined
+								conversation: latestNeuriaMeta.conversation ?? undefined,
+								conversationId: latestNeuriaMeta.conversationId ?? undefined
 							};
 						}
+
 						const nextSources = { ...prev.messageSources };
+
 						if (latestNeuriaMeta?.sources?.length) {
 							nextSources[currentMessageId] = latestNeuriaMeta.sources;
 						}
+
 						return {
 							...prev,
-							lastModel: usedModel || prev.lastModel,
-							turnsSinceCompaction: nextCompacted ? 0 : prev.turnsSinceCompaction + 1,
-							compactedContext: nextCompacted || prev.compactedContext,
+							cloudSessions: nextSessions,
 							compactedAt: nextCompacted ? Date.now() : prev.compactedAt,
 							compactedByModel: nextCompacted ? usedModel : prev.compactedByModel,
-							cloudSessions: nextSessions,
-							messageSources: nextSources
+							compactedContext: nextCompacted || prev.compactedContext,
+							lastModel: usedModel || prev.lastModel,
+							messageSources: nextSources,
+							turnsSinceCompaction: nextCompacted ? 0 : prev.turnsSinceCompaction + 1
 						};
 					});
 
@@ -1865,9 +1855,30 @@ class ChatStore {
 				},
 				onError: streamCallbacks.onError,
 				onModel: streamCallbacks.onModel,
+				onNeuriaMeta: (meta: {
+					provider?: string;
+					conversationId?: string | null;
+					conversation?: CopilotConversationTokens | null;
+					sources?: CloudSourceItem[];
+				}) => {
+					latestNeuriaMeta = { ...latestNeuriaMeta, ...meta };
+				},
 				onReasoningChunk: streamCallbacks.onReasoningChunk,
+				onReplace: (fullText: string) => {
+					streamedContent = fullText;
+					updateStreamingUI();
+					this.setChatReasoning(convId, false);
+				},
 				onTimings: streamCallbacks.onTimings,
-				stream: true
+				stream: true,
+				x_neuria_compaction: compaction.needed
+					? {
+							needed: true,
+							previousContext: compaction.meta.compactedContext,
+							reason: compaction.reason
+						}
+					: undefined,
+				x_neuria_session: activeCloudSession
 			},
 			convId,
 			abortController.signal

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { ExternalLink } from '@lucide/svelte';
-	import { KIND_TO_SLUG, openEditorInNewTab } from '$lib/neuria/editor-urls';
-	import { conversations } from '$lib/stores/conversations.svelte';
-	import { RouterService } from '$lib/services/router.service';
-	import { KINDS, officeFiles, type OfficeFile } from './db.svelte';
+	import { KINDS, type OfficeFile,officeFiles } from './db.svelte';
 	import { ui } from './ui.svelte';
+	import { ExternalLink } from '@lucide/svelte';
+	import { goto } from '$app/navigation';
+	import { KIND_TO_SLUG, openEditorInNewTab } from '$lib/neuria/editor-urls';
+	import { RouterService } from '$lib/services/router.service';
+	import { conversations } from '$lib/stores/conversations.svelte';
 
 	let q = $state('');
 	const needle = $derived(q.trim().toLowerCase());

@@ -1,6 +1,6 @@
+import { createCloudBridgeServer } from './cloud-server-download.mjs';
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { createCloudBridgeServer } from './cloud-server-download.mjs';
 
 let server;
 let origin;
@@ -19,6 +19,7 @@ after(async () => {
 
 test('health endpoint confirms the downloaded bridge is ready', async () => {
 	const response = await fetch(`${origin}/health`);
+
 	assert.equal(response.status, 200);
 	assert.equal((await response.json()).status, 'ok');
 });
@@ -31,6 +32,7 @@ test('Office, AreaWay and Neuria share compatible API aliases', async () => {
 	]) {
 		const response = await fetch(`${origin}${path}`);
 		const body = await response.json();
+
 		assert.equal(response.status, 200);
 		assert.equal(body.status, 'ok');
 		assert.ok(
@@ -42,6 +44,7 @@ test('Office, AreaWay and Neuria share compatible API aliases', async () => {
 	}
 
 	const models = await fetch(`${origin}/api/office/models`);
+
 	assert.equal(models.status, 200);
 	assert.equal((await models.json()).data.length, 4);
 });
@@ -49,6 +52,7 @@ test('Office, AreaWay and Neuria share compatible API aliases', async () => {
 test('props endpoint exposes valid router properties for cloud models', async () => {
 	const response = await fetch(`${origin}/props?model=cloud%2Fgemini-web&autoload=false`);
 	const body = await response.json();
+
 	assert.equal(response.status, 200);
 	assert.equal(body.role, 'router');
 	assert.equal(body.model_path, 'cloud/gemini-web');
@@ -61,6 +65,7 @@ test('props endpoint exposes valid router properties for cloud models', async ()
 test('model list contains only the four cloud models', async () => {
 	const response = await fetch(`${origin}/v1/models`);
 	const body = await response.json();
+
 	assert.equal(response.status, 200);
 	assert.equal(body.data.length, 4);
 	assert.ok(body.data.every((model) => model.meta.category === 'cloud'));
@@ -71,6 +76,7 @@ test('status feed reports the cloud models as ready', async () => {
 	const response = await fetch(`${origin}/models/sse`);
 	const reader = response.body.getReader();
 	const firstRecord = new TextDecoder().decode((await reader.read()).value);
+
 	await reader.cancel();
 	assert.equal(response.status, 200);
 	assert.match(firstRecord, /"event":"model_status"/);
@@ -79,16 +85,18 @@ test('status feed reports the cloud models as ready', async () => {
 
 test('rejects malformed JSON and models outside the cloud bridge', async () => {
 	const malformed = await fetch(`${origin}/v1/chat/completions`, {
-		method: 'POST',
+		body: '{',
 		headers: { 'content-type': 'application/json' },
-		body: '{'
+		method: 'POST'
 	});
+
 	assert.equal(malformed.status, 400);
 
 	const unsupported = await fetch(`${origin}/v1/chat/completions`, {
-		method: 'POST',
+		body: JSON.stringify({ model: 'local/ollama' }),
 		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify({ model: 'local/ollama' })
+		method: 'POST'
 	});
+
 	assert.equal(unsupported.status, 400);
 });

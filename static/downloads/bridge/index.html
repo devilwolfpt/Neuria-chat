@@ -14,8 +14,14 @@
 		h1 { margin: 12px 0; font-size: clamp(1.7rem, 5vw, 2.4rem); }
 		p, li { color: #c5cee0; line-height: 1.65; }
 		ol { padding-left: 1.3rem; }
-		.download { display: inline-flex; margin: 12px 0 8px; padding: 13px 18px; border-radius: 10px; background: #7c3aed; color: white; font-weight: 700; text-decoration: none; }
+		.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 8px; }
+		.download { display: flex; min-height: 92px; flex-direction: column; justify-content: center; gap: 5px; padding: 13px 18px; border: 1px solid #5f3bb4; border-radius: 10px; background: #7c3aed; color: white; font-weight: 700; text-decoration: none; }
 		.download:hover { background: #6d28d9; }
+		.download.classic { background: #171f33; }
+		.download.classic:hover { background: #202a43; }
+		.download.android { grid-column: 1 / -1; min-height: 48px; align-items: center; background: #2563eb; border-color: #3b82f6; }
+		.download small { color: #d6d4e8; font-weight: 500; }
+		@media (max-width: 520px) { .choices { grid-template-columns: 1fr; } .download.android { grid-column: auto; } }
 		.notice { margin-top: 20px; padding: 14px 16px; border-left: 3px solid #f59e0b; border-radius: 8px; background: #251f17; }
 		small { color: #9aa8bf; }
 	</style>
@@ -25,12 +31,34 @@
 		<div class="eyebrow">Neuria · Windows</div>
 		<h1>Ponte local de IA</h1>
 		<p>Descarrega um único executável com a ponte cloud. Não inclui a interface nem o restante do projeto Neuria.</p>
-		<a class="download" href="./Neuria-Bridge.exe" download>Descarregar Ponte Neuria (.exe)</a>
-		<a class="download" href="./Neuria-Bridge.apk" download style="background:#2563eb">Descarregar Ponte Neuria (.apk Android)</a>
+		<div class="choices">
+			<a class="download classic" href="./Neuria-Bridge.exe" download>
+				Clássico · C#
+				<small>Para PCs mais antigos</small>
+				<small>Neuria-Bridge.exe</small>
+			</a>
+			<a class="download" href="./Neuria-Bridge-Rust.exe" download>
+				Moderno · Rust
+				<small>Experiência moderna e responsiva</small>
+				<small>Neuria-Bridge-Rust.exe</small>
+			</a>
+			<a class="download android" href="./Neuria-Bridge.apk" download>Android APK</a>
+		</div>
 		<ol>
-			<li>Abre <strong>Neuria-Bridge.exe</strong> com duplo clique.</li>
-			<li>Volta ao site e clica em <strong>Permitir &amp; Ligar Ponte</strong>.</li>
-			<li>Para parar a ponte, abre novamente o <strong>Neuria-Bridge.exe</strong>.</li>
+			<li>
+				Abre o ficheiro correspondente à tua escolha:
+				<strong>Neuria-Bridge.exe</strong> (Clássico · C#) ou
+				<strong>Neuria-Bridge-Rust.exe</strong> (Moderno · Rust).
+			</li>
+			<li>
+				Volta ao site. A ligação é verificada automaticamente; se o navegador pedir autorização
+				para aceder à rede local, permite o acesso.
+			</li>
+			<li>
+				Usa os controlos da aplicação aberta para parar a ponte. Na versão Moderna · Rust, podes
+				gerir a ligação na janela ou no menu da bandeja; fechar a janela mantém a aplicação na
+				bandeja, e <strong>Sair e parar</strong> encerra a aplicação e a ponte.
+			</li>
 		</ol>
 		<div class="notice">
 			<p><strong>Importante:</strong> a ponte corre em segundo plano no PC do utilizador enquanto estiver ligada; não é uma ponte cloud hospedada.</p>

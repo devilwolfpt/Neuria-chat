@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { formatDate, KINDS, officeFiles } from './db.svelte';
 	import { ExternalLink } from '@lucide/svelte';
 	import { KIND_TO_SLUG, openEditorInNewTab, resolveEditorBaseUrl } from '$lib/neuria/editor-urls';
-	import { KINDS, formatDate, officeFiles } from './db.svelte';
 	import { onMount } from 'svelte';
 
 	onMount(() => officeFiles.refresh());

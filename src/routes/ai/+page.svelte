@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { RefreshCw } from '@lucide/svelte';
 	import { listModels } from '$lib/officify/ai';
-	import { formatSize, ggufAdd, ggufBrowse, ggufRemove, ggufStatus, type GgufStatus } from '$lib/officify/gguf';
+	import { formatSize, ggufAdd, ggufBrowse, ggufRemove, type GgufStatus,ggufStatus } from '$lib/officify/gguf';
+	import { prefs, type Tone,TONES } from '$lib/officify/prefs.svelte';
 	import Segmented from '$lib/officify/Segmented.svelte';
 	import SettingsCard from '$lib/officify/SettingsCard.svelte';
-	import { prefs, TONES, type Tone } from '$lib/officify/prefs.svelte';
 	import { onMount } from 'svelte';
 
 	let models = $state<string[]>([]);
@@ -43,6 +43,7 @@
 			models = await listModels();
 			status = models.length ? 'ok' : 'error';
 			error = models.length ? '' : 'Ainda não tens modelos. Escolhe um ficheiro .gguf abaixo (ou instala o Ollama).';
+
 			if (models.length && !models.includes(prefs.ai.model)) prefs.ai.model = models[0];
 		} catch (e) {
 			status = 'error';
@@ -138,7 +139,7 @@
 		<Segmented
 			label="Tom"
 			bind:value={prefs.ai.tone}
-			options={(Object.keys(TONES) as Tone[]).map((t) => ({ value: t, label: TONES[t].label }))}
+			options={(Object.keys(TONES) as Tone[]).map((t) => ({ label: TONES[t].label, value: t }))}
 		/>
 	</SettingsCard>
 

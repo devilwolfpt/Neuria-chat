@@ -45,9 +45,9 @@ export function relativizeBasePlugin(): Plugin {
 					processed = true;
 
 					const outDir = resolve(OUTPUT_DIR);
-
 					// index.html: modulepreload, stylesheet and bootstrap import reference "/_app/
 					const indexHtml = resolve(outDir, 'index.html');
+
 					rewrite(indexHtml, [['"/_app/', '"./_app/']]);
 
 					if (existsSync(indexHtml)) {

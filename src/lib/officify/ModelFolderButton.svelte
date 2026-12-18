@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { ggufBrowse, ggufInstall, ggufStatus } from './gguf';
 	import { FolderOpen, LoaderCircle } from '@lucide/svelte';
 	import { modelsStore } from '$lib/stores/models.svelte';
 	import { toast } from 'svelte-sonner';
-	import { ggufBrowse, ggufInstall, ggufStatus } from './gguf';
 
 	let busy = $state(false);
 
@@ -10,12 +10,16 @@
 		busy = true;
 		try {
 			const { id } = await ggufBrowse();
+
 			if (!id) return;
+
 			const st = await ggufStatus();
+
 			if (!st.engine) {
 				toast.info('A instalar o motor GGUF (só na primeira vez, pode demorar alguns minutos)…');
 				await ggufInstall();
 			}
+
 			await modelsStore.fetch(true);
 			toast.success(`Modelo adicionado: ${id}`);
 		} catch (e) {
