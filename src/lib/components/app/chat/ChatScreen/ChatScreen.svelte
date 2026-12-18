@@ -441,3 +441,14 @@
 	{handleErrorDialogOpenChange}
 	{fileUpload}
 />
+
+<style>
+	@media (min-width: 768px) {
+		.chat-screen {
+			padding-bottom: calc(
+				var(--chat-form-height, 6rem) + var(--chat-form-bottom-position, 1rem) +
+					var(--chat-form-padding-top, 6rem)
+			);
+		}
+	}
+</style>
