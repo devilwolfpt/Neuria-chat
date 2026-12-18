@@ -28,11 +28,18 @@
 
 			<div class="space-y-3 text-sm text-muted-foreground">
 				<ol class="list-inside list-decimal space-y-2">
-					<li>Descarrega e abre <strong>Neuria-Bridge.exe</strong>.</li>
+					<li>
+						Descarrega e abre a aplicação escolhida:
+						<strong>Neuria-Bridge.exe</strong> (Clássico · C#) ou
+						<strong>Neuria-Bridge-Rust.exe</strong> (Moderno · Rust).
+					</li>
 					<li>
 						Usa <strong>Abrir Neuria Chat</strong> na aplicação para abrir o site diretamente.
 					</li>
-					<li>Fecha a janela para a recolher para a bandeja; o ícone permite iniciar ou parar.</li>
+					<li>
+						Fecha a janela para a recolher para a área de notificação. Clica no ícone para abrir o
+						menu ou escolhe <strong>Abrir aplicação</strong> para ver o painel completo.
+					</li>
 					<li>
 						O arranque com o Windows fica ativo por predefinição e pode ser desligado na aplicação.
 					</li>
@@ -54,24 +61,40 @@
 				</p>
 			</div>
 
-			<div class="flex flex-wrap justify-end gap-2 pt-2">
+			<div class="grid gap-3 pt-2 sm:grid-cols-2">
 				<Dialog.Close
-					class="rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-accent"
+					class="rounded-xl border border-border px-4 py-2 text-sm font-medium hover:bg-accent sm:col-span-2"
 				>
 					Fechar
 				</Dialog.Close>
 				<a
 					href="{base}/downloads/bridge/Neuria-Bridge.exe"
 					download="Neuria-Bridge.exe"
-					class="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+					class="flex min-h-20 flex-col items-start justify-center gap-1 rounded-xl border border-violet-500/40 px-4 py-3 text-sm font-semibold text-violet-100 hover:bg-violet-500/10"
 				>
-					<Download class="size-4" />
-					Descarregar EXE
+					<span class="inline-flex items-center gap-2"
+						><Download class="size-4" />Clássico · C#</span
+					>
+					<span class="text-xs font-normal text-muted-foreground">Para PCs mais antigos</span>
+					<span class="text-xs font-normal text-violet-300">Neuria-Bridge.exe</span>
+				</a>
+				<a
+					href="{base}/downloads/bridge/Neuria-Bridge-Rust.exe"
+					download="Neuria-Bridge-Rust.exe"
+					class="flex min-h-20 flex-col items-start justify-center gap-1 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-500"
+				>
+					<span class="inline-flex items-center gap-2"
+						><Download class="size-4" />Moderno · Rust</span
+					>
+					<span class="text-xs font-normal text-violet-100/80"
+						>Experiência moderna e responsiva</span
+					>
+					<span class="text-xs font-normal text-violet-100/80">Neuria-Bridge-Rust.exe</span>
 				</a>
 				<a
 					href="{base}/downloads/bridge/Neuria-Bridge.apk"
 					download="Neuria-Bridge.apk"
-					class="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 px-4 py-2 text-sm font-semibold text-violet-200 hover:bg-violet-500/10"
+					class="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-violet-200 hover:bg-accent"
 				>
 					<Download class="size-4" />
 					Android APK

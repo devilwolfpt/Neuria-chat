@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { KINDS, officeFiles, type OfficeKind } from './db.svelte';
+	import { downloadFile, fromMarkdown } from './formats';
+	import { createFromReply, extractBody, fileOfMessage, intentOf } from './from-chat';
 	import { ExternalLink } from '@lucide/svelte';
 	import { KIND_TO_SLUG, openEditorInNewTab } from '$lib/neuria/editor-urls';
 	import { activeMessages } from '$lib/stores/conversations.svelte';
-	import { KINDS, officeFiles, type OfficeKind } from './db.svelte';
-	import { createFromReply, extractBody, fileOfMessage, intentOf } from './from-chat';
-	import { downloadFile, fromMarkdown } from './formats';
 
 	interface Props {
 		messageId: string;
@@ -12,13 +12,15 @@
 		/** true while this message is still being generated */
 		streaming: boolean;
 	}
-	let { messageId, content, streaming }: Props = $props();
+	let { content, messageId, streaming }: Props = $props();
 
 	const kind = $derived.by((): OfficeKind | null => {
 		const list = activeMessages() as { id: string; role: string; content: string }[];
 		const i = list.findIndex((m) => m.id === messageId);
 		const users: string[] = [];
+
 		for (let k = i - 1; k >= 0; k--) if (list[k].role === 'user') users.push(list[k].content ?? '');
+
 		return users.length ? intentOf(users[0], users.slice(1)) : null;
 	});
 
@@ -29,6 +31,7 @@
 
 	function download() {
 		if (!kind) return;
+
 		try {
 			downloadFile(file?.title ?? KINDS[kind].label, fromMarkdown(kind, extractBody(content)));
 		} catch (e) {
@@ -38,6 +41,7 @@
 
 	async function create() {
 		if (!kind || busy) return;
+
 		busy = true;
 		error = '';
 		try {
@@ -51,11 +55,14 @@
 
 	async function openInNewTab() {
 		if (!kind) return;
+
 		let targetFile = file;
+
 		if (!targetFile) {
 			await create();
 			targetFile = officeFiles.list.find((f) => f.id === fileId);
 		}
+
 		if (targetFile) {
 			openEditorInNewTab(KIND_TO_SLUG[kind], $state.snapshot(targetFile));
 		}

@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { KINDS, officeFiles, type OfficeKind } from './db.svelte';
 	import { ExternalLink } from '@lucide/svelte';
 	import { KIND_TO_SLUG, openEditorInNewTab, resolveEditorBaseUrl } from '$lib/neuria/editor-urls';
-	import { KINDS, officeFiles, type OfficeKind } from './db.svelte';
 
 	let open = $state(false);
 	async function create(kind: OfficeKind) {
 		open = false;
 		const created = await officeFiles.create(kind);
+
 		openEditorInNewTab(KIND_TO_SLUG[kind], created);
 	}
 </script>

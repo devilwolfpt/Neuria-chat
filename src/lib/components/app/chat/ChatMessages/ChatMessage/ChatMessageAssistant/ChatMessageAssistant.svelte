@@ -9,11 +9,11 @@
 		ChatMessageAssistantStatistics,
 		ChatMessageEditForm
 	} from '$lib/components/app';
-	import { getConvMeta } from '$lib/neuria/context-compaction';
-	import OfficeFileCard from '$lib/officify/OfficeFileCard.svelte';
 	import { getMessageEditContext } from '$lib/contexts';
 	import { MessageRole } from '$lib/enums';
 	import { useProcessingState } from '$lib/hooks/use-processing-state.svelte';
+	import { getConvMeta } from '$lib/neuria/context-compaction';
+	import OfficeFileCard from '$lib/officify/OfficeFileCard.svelte';
 	import { chatStore, isChatStreaming, isLoading } from '$lib/stores/chat.svelte';
 	import { modelsStore } from '$lib/stores/models.svelte';
 	import { isRouterMode } from '$lib/stores/server.svelte';

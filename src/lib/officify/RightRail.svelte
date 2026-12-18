@@ -1,14 +1,14 @@
 <script lang="ts">
+	import { ui } from './ui.svelte';
 	import { Globe, Plug, Search, Server, Settings, Sparkles, SquarePen } from '@lucide/svelte';
 	import { ROUTES } from '$lib/constants';
 	import { neuriaUi } from '$lib/neuria/ui.svelte';
-	import { ui } from './ui.svelte';
 
 	const link = [
-		{ href: ROUTES.NEW_CHAT, label: 'Novo chat', icon: SquarePen },
+		{ href: ROUTES.NEW_CHAT, icon: SquarePen, label: 'Novo chat' },
 		null,
-		{ href: ROUTES.MCP_SERVERS, label: 'Servidores MCP', icon: Plug },
-		{ href: `${ROUTES.SETTINGS}/general`, label: 'Definições da IA', icon: Settings }
+		{ href: ROUTES.MCP_SERVERS, icon: Plug, label: 'Servidores MCP' },
+		{ href: `${ROUTES.SETTINGS}/general`, icon: Settings, label: 'Definições da IA' }
 	];
 	const cls =
 		'grid size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground';

@@ -14,15 +14,15 @@ import {
 	ServerModelsSseEventType,
 	ServerModelStatus
 } from '$lib/enums';
-import { ModelsService } from '$lib/services/models.service';
-import { PropsService } from '$lib/services/props.service';
-import { conversationsStore } from '$lib/stores/conversations.svelte';
-import { isRouterMode, serverStore } from '$lib/stores/server.svelte';
 import {
 	isOnlineCopilotModel,
 	ONLINE_COPILOT_MODEL,
 	withOnlineCopilotModel
 } from '$lib/neuria/online-copilot';
+import { ModelsService } from '$lib/services/models.service';
+import { PropsService } from '$lib/services/props.service';
+import { conversationsStore } from '$lib/stores/conversations.svelte';
+import { isRouterMode, serverStore } from '$lib/stores/server.svelte';
 import { getAuthHeaders, TTLCache } from '$lib/utils';
 import {
 	detectThinkingSupport,

@@ -31,9 +31,11 @@ async function getLib() {
 
 	try {
 		lib = await import('node-llama-cpp');
+
 		return lib;
 	} catch (error) {
 		libError = error?.code === 'ERR_MODULE_NOT_FOUND' ? INSTALL_HINT : String(error?.message || error);
+
 		return null;
 	}
 }
@@ -41,6 +43,7 @@ async function getLib() {
 function readRegistry() {
 	try {
 		const list = JSON.parse(fs.readFileSync(REGISTRY, 'utf8'));
+
 		return Array.isArray(list) ? list.filter((p) => typeof p === 'string') : [];
 	} catch {
 		return [];
@@ -103,7 +106,7 @@ class GgufEngine {
 				const id = path.basename(file);
 
 				if (!seen.has(id)) {
-					seen.set(id, { id, path: file, size: stat.size, added: stat.mtimeMs, managed: readRegistry().includes(file) });
+					seen.set(id, { added: stat.mtimeMs, id, managed: readRegistry().includes(file), path: file, size: stat.size });
 				}
 			} catch {
 				/* ficheiro removido */
@@ -129,7 +132,9 @@ class GgufEngine {
 		const resolved = path.resolve(String(file).replace(/^"|"$/g, ''));
 
 		if (!resolved.toLowerCase().endsWith('.gguf')) throw new Error('O ficheiro tem de terminar em .gguf');
+
 		if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) throw new Error('Ficheiro nao encontrado: ' + resolved);
+
 		if (!isGguf(resolved)) throw new Error('Este ficheiro nao e um modelo GGUF valido (esta corrompido ou incompleto): ' + resolved);
 
 		const registry = readRegistry();
@@ -143,6 +148,7 @@ class GgufEngine {
 		const file = this.find(id)?.path;
 
 		if (file) writeRegistry(readRegistry().filter((p) => p !== file));
+
 		if (this.loadedId === id) void this.unload();
 	}
 
@@ -156,6 +162,7 @@ class GgufEngine {
 		const entry = this.find(id);
 
 		if (!entry) throw new Error('Modelo GGUF nao encontrado: ' + id);
+
 		if (this.isLoaded(id)) return;
 
 		const mod = await getLib();
@@ -205,7 +212,6 @@ class GgufEngine {
 
 		const text = (content) =>
 			Array.isArray(content) ? content.map((p) => (typeof p === 'string' ? p : p?.text ?? '')).join('') : String(content ?? '');
-
 		const messages = (body.messages ?? []).map((m) => ({ role: m.role, text: text(m.content) }));
 		const last = messages.pop();
 
@@ -216,7 +222,7 @@ class GgufEngine {
 		const completionId = 'chatcmpl-' + Math.random().toString(36).slice(2);
 		const created = Math.floor(Date.now() / 1000);
 		const chunk = (delta, finish = null) =>
-			`data: ${JSON.stringify({ id: completionId, object: 'chat.completion.chunk', created, model: id, choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
+			`data: ${JSON.stringify({ choices: [{ delta, finish_reason: finish, index: 0 }], created, id: completionId, model: id, object: 'chat.completion.chunk' })}\n\n`;
 
 		return this.enqueue(async () => {
 			if (abort.signal.aborted) return;
@@ -236,10 +242,10 @@ class GgufEngine {
 				session.setChatHistory(
 					messages.map((m) =>
 						m.role === 'system'
-							? { type: 'system', text: m.text }
+							? { text: m.text, type: 'system' }
 							: m.role === 'assistant'
-								? { type: 'model', response: [m.text] }
-								: { type: 'user', text: m.text }
+								? { response: [m.text], type: 'model' }
+								: { text: m.text, type: 'user' }
 					)
 				);
 
@@ -250,7 +256,7 @@ class GgufEngine {
 						'content-type': 'text/event-stream',
 						'x-accel-buffering': 'no'
 					});
-					response.write(chunk({ role: 'assistant', content: '' }));
+					response.write(chunk({ content: '', role: 'assistant' }));
 				}
 
 				await session.prompt(last.text, {
@@ -274,12 +280,12 @@ class GgufEngine {
 					}
 				} else {
 					sendJson(response, 200, {
-						id: completionId,
-						object: 'chat.completion',
+						choices: [{ finish_reason: 'stop', index: 0, message: { content: full, role: 'assistant' } }],
 						created,
+						id: completionId,
 						model: id,
-						choices: [{ index: 0, message: { role: 'assistant', content: full }, finish_reason: 'stop' }],
-						usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }
+						object: 'chat.completion',
+						usage: { completion_tokens: 0, prompt_tokens: 0, total_tokens: 0 }
 					});
 				}
 			} catch (error) {
@@ -311,6 +317,7 @@ function installEngine() {
 			shell: process.platform === 'win32',
 			windowsHide: true
 		});
+
 		let out = '';
 
 		child.stdout.on('data', (d) => (out += d));
@@ -348,6 +355,7 @@ function browse() {
 			const picked = String(stdout || '').trim();
 
 			if (picked) return resolve(picked);
+
 			if (error && error.code === 'ENOENT') return reject(new Error('Nao foi possivel abrir a janela de ficheiros. Cola o caminho do ficheiro .gguf.'));
 
 			resolve(''); // cancelado

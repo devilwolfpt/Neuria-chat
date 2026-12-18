@@ -2,13 +2,6 @@
 	import ChatScreenActionScrollDown from './ChatScreenActionScrollDown.svelte';
 	import ChatScreenDialogsAndAlerts from './ChatScreenDialogsAndAlerts.svelte';
 	import ChatScreenGreeting from './ChatScreenGreeting.svelte';
-	import { AttachmentType } from '$lib/enums';
-	import { getConvMeta, shouldCompactContext } from '$lib/neuria/context-compaction';
-	import { formatPageSourceForModel, pageSourceStore } from '$lib/neuria/page-source.svelte';
-	import { skillsStore } from '$lib/neuria/skills.svelte';
-	import { neuriaUi } from '$lib/neuria/ui.svelte';
-	import type { DatabaseMessageExtra } from '$lib/types';
-	import WorkspaceCard from '$lib/officify/WorkspaceCard.svelte';
 	import { page } from '$app/state';
 	import {
 		ChatMessages,
@@ -19,12 +12,18 @@
 		ServerLoadingSplash
 	} from '$lib/components/app';
 	import { LANDING_SETTLE_MAX_MS, LANDING_STABLE_FRAMES, ROUTES } from '$lib/constants';
+	import { AttachmentType } from '$lib/enums';
 	import { createAutoScrollController } from '$lib/hooks/use-auto-scroll.svelte';
 	import { useChatScreenActiveModel } from '$lib/hooks/use-chat-screen-active-model.svelte';
 	import { useChatScreenDragAndDrop } from '$lib/hooks/use-chat-screen-drag-and-drop.svelte';
 	import { useChatScreenFileUpload } from '$lib/hooks/use-chat-screen-file-upload.svelte';
 	import { useChatScreenScroll } from '$lib/hooks/use-chat-screen-scroll.svelte';
 	import { useKeyboardShortcuts } from '$lib/hooks/use-keyboard-shortcuts.svelte';
+	import { getConvMeta, shouldCompactContext } from '$lib/neuria/context-compaction';
+	import { formatPageSourceForModel, pageSourceStore } from '$lib/neuria/page-source.svelte';
+	import { skillsStore } from '$lib/neuria/skills.svelte';
+	import { neuriaUi } from '$lib/neuria/ui.svelte';
+	import WorkspaceCard from '$lib/officify/WorkspaceCard.svelte';
 	import {
 		chatStore,
 		errorDialog,
@@ -41,6 +40,7 @@
 	import { serverLoading } from '$lib/stores/server.svelte';
 	import { config } from '$lib/stores/settings.svelte';
 	import { isMobile } from '$lib/stores/viewport.svelte';
+	import type { DatabaseMessageExtra } from '$lib/types';
 	import { parseFilesToMessageExtras } from '$lib/utils/browser-only';
 	import { onDestroy, onMount, tick } from 'svelte';
 
@@ -143,43 +143,49 @@
 		// Attach active Web/Assistant Skills as clean virtual file pills (sent as text under the hood)
 		for (const skill of skillsStore.activeSkills) {
 			injectedExtras.push({
-				type: AttachmentType.TEXT,
+				content: skill.content,
 				name: skill.filename,
 				size: skill.content.length,
-				content: skill.content
+				type: AttachmentType.TEXT
 			});
 		}
 
 		// Attach browser webpage HTML source if received/pasted
 		const pendingPage = pageSourceStore.consume();
+
 		if (pendingPage) {
 			let domain = 'pagina-web';
+
 			try {
 				if (pendingPage.url) domain = new URL(pendingPage.url).hostname.replace(/^www\./, '');
 			} catch {}
 			const formatted = formatPageSourceForModel(pendingPage);
+
 			injectedExtras.push({
-				type: AttachmentType.TEXT,
+				content: formatted,
 				name: `${domain}-fonte.html`,
 				size: pendingPage.sizeBytes,
-				content: formatted
+				type: AttachmentType.TEXT
 			});
 		}
 
 		// If switching models mid-conversation and we already have compacted memory, attach it as a file pill
 		const conv = activeConversation();
+
 		if (conv) {
 			const msgs = activeMessages();
 			const assistantCount = msgs.filter((m) => m.role === 'assistant' && m.content.trim()).length;
 			const comp = shouldCompactContext(conv.id, activeModel.activeModelId ?? '', assistantCount);
+
 			if (comp.reason === 'model-switch') {
 				const mem = getConvMeta(conv.id).compactedContext;
+
 				if (mem) {
 					injectedExtras.push({
-						type: AttachmentType.TEXT,
+						content: mem,
 						name: 'memoria-contexto.ctx.txt',
 						size: mem.length,
-						content: mem
+						type: AttachmentType.TEXT
 					});
 				}
 			}

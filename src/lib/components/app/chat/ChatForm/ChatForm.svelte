@@ -1,10 +1,6 @@
 <script lang="ts">
 	import ContextGaugePopup from './ChatFormContextGauge/ContextGaugePopup.svelte';
 	import { Globe, Server, Sparkles, X } from '@lucide/svelte';
-	import { getConvMeta } from '$lib/neuria/context-compaction';
-	import { formatBytes, pageSourceStore } from '$lib/neuria/page-source.svelte';
-	import { skillsStore } from '$lib/neuria/skills.svelte';
-	import { neuriaUi } from '$lib/neuria/ui.svelte';
 	import {
 		ChatAttachmentsList,
 		ChatFormActions,
@@ -30,8 +26,12 @@
 		MimeTypeText,
 		SpecialFileType
 	} from '$lib/enums';
-	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
 	import { useChatFormPickers } from '$lib/hooks/use-chat-form-pickers.svelte';
+	import { getConvMeta } from '$lib/neuria/context-compaction';
+	import { isOnlineCopilotModel } from '$lib/neuria/online-copilot';
+	import { formatBytes, pageSourceStore } from '$lib/neuria/page-source.svelte';
+	import { skillsStore } from '$lib/neuria/skills.svelte';
+	import { neuriaUi } from '$lib/neuria/ui.svelte';
 	import { chatStore } from '$lib/stores/chat.svelte';
 	import {
 		activeConversation,
@@ -209,7 +209,9 @@
 
 		if (!isRouter) {
 			const selectedOption = options.find((option) => option.id === selectedModelId());
+
 			if (selectedOption && isOnlineCopilotModel(selectedOption.model)) return selectedOption.model;
+
 			return (
 				options.find((option) => !isOnlineCopilotModel(option.model))?.model ??
 				options[0]?.model ??

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	let { title, description, children }: { title: string; description?: string; children: Snippet } = $props();
+	let { children, description, title }: { title: string; description?: string; children: Snippet } = $props();
 </script>
 
 <section class="rounded-2xl border border-border bg-muted/30 p-6">

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { setMode, userPrefersMode } from 'mode-watcher';
-	import { toast } from 'svelte-sonner';
-	import Segmented from '$lib/officify/Segmented.svelte';
-	import SettingsCard from '$lib/officify/SettingsCard.svelte';
 	import { officeFiles } from '$lib/officify/db.svelte';
 	import { prefs } from '$lib/officify/prefs.svelte';
+	import Segmented from '$lib/officify/Segmented.svelte';
+	import SettingsCard from '$lib/officify/SettingsCard.svelte';
+	import { setMode, userPrefersMode } from 'mode-watcher';
+	import { toast } from 'svelte-sonner';
 
 	const colors = ['#c0845f', '#00a2e8', '#22b14c', '#ff7f27', '#a06be0', '#e05a7a'];
 	let theme = $state<string>(userPrefersMode.current);
@@ -16,6 +16,7 @@
 
 	async function exportAll() {
 		const a = document.createElement('a');
+
 		a.href = URL.createObjectURL(new Blob([await officeFiles.exportAll()], { type: 'application/json' }));
 		a.download = `officify-copia-${new Date().toISOString().slice(0, 10)}.json`;
 		a.click();
@@ -23,7 +24,9 @@
 	}
 	async function importAll(e: Event) {
 		const f = (e.currentTarget as HTMLInputElement).files?.[0];
+
 		if (!f) return;
+
 		try {
 			toast.success(`${await officeFiles.importAll(await f.text())} ficheiros importados`);
 		} catch (err) {
@@ -70,11 +73,11 @@
 	</SettingsCard>
 
 	<SettingsCard title="Aparência" description="Escolhe o tema da aplicação.">
-		<Segmented label="Tema" bind:value={theme} options={[{ value: 'light', label: 'Claro' }, { value: 'dark', label: 'Escuro' }, { value: 'system', label: 'Sistema' }]} />
+		<Segmented label="Tema" bind:value={theme} options={[{ label: 'Claro', value: 'light' }, { label: 'Escuro', value: 'dark' }, { label: 'Sistema', value: 'system' }]} />
 	</SettingsCard>
 
 	<SettingsCard title="Ao abrir" description="O ecrã que vês quando abres o Officify.">
-		<Segmented label="Ecrã inicial" bind:value={prefs.user.start} options={[{ value: 'workspace', label: 'Workspace' }, { value: 'chat', label: 'Assistente IA' }]} />
+		<Segmented label="Ecrã inicial" bind:value={prefs.user.start} options={[{ label: 'Workspace', value: 'workspace' }, { label: 'Assistente IA', value: 'chat' }]} />
 	</SettingsCard>
 
 	<SettingsCard title="Os meus dados" description="Os ficheiros ficam só neste navegador. Faz uma cópia de segurança para os guardares ou mudares de computador.">

@@ -12,6 +12,7 @@ export const KIND_TO_SLUG: Record<OfficeKind, EditorSlug> = {
 
 export function getSavedEditorUrl(slug: EditorSlug): string {
 	if (typeof localStorage === 'undefined') return '';
+
 	try {
 		return localStorage.getItem(STORAGE_PREFIX + slug) || '';
 	} catch {
@@ -21,8 +22,10 @@ export function getSavedEditorUrl(slug: EditorSlug): string {
 
 export function setSavedEditorUrl(slug: EditorSlug, url: string): void {
 	if (typeof localStorage === 'undefined') return;
+
 	try {
 		const clean = url.trim();
+
 		if (clean) localStorage.setItem(STORAGE_PREFIX + slug, clean);
 		else localStorage.removeItem(STORAGE_PREFIX + slug);
 	} catch {}
@@ -30,32 +33,42 @@ export function setSavedEditorUrl(slug: EditorSlug, url: string): void {
 
 export function resolveEditorBaseUrl(slug: EditorSlug): string {
 	const saved = getSavedEditorUrl(slug);
+
 	if (saved) return saved.endsWith('/') ? saved : saved + '/';
 
 	if (typeof window !== 'undefined') {
-		const { origin, pathname, hostname } = window.location;
+		const { hostname, origin, pathname } = window.location;
+
 		// When running locally (any port on 127.0.0.1 or localhost, including Vite dev proxy and bridge)
 		if (origin.includes('127.0.0.1') || origin.includes('localhost')) {
 			return `${origin}/editors/${slug}/`;
 		}
+
 		// The chat and Office are deployed as separate repositories under the same GitHub Pages origin.
 		if (hostname.endsWith('.github.io')) {
 			return `${origin}/Neuria-Office/${slug}/`;
 		}
+
 		// Keep supporting custom deployments that host the editors as sibling repositories.
 		const baseDir = pathname.replace(/\/[^/]*$/, '');
+
 		if (baseDir && baseDir !== '/') {
 			return `${origin}/officify-${slug}/`;
 		}
+
 		return `${origin}/editors/${slug}/`;
 	}
+
 	return `./editors/${slug}/`;
 }
 
 function encodeBase64Utf8(str: string): string {
 	const bytes = new TextEncoder().encode(str);
+
 	let bin = '';
+
 	for (const b of bytes) bin += String.fromCharCode(b);
+
 	return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -65,8 +78,10 @@ function encodeBase64Utf8(str: string): string {
  */
 export function openEditorInNewTab(slug: EditorSlug, file?: OfficeFile): void {
 	const base = resolveEditorBaseUrl(slug);
+
 	if (!file) {
 		window.open(base, '_blank', 'noopener');
+
 		return;
 	}
 
@@ -74,16 +89,16 @@ export function openEditorInNewTab(slug: EditorSlug, file?: OfficeFile): void {
 	const encoded = encodeBase64Utf8(serialized);
 	// If payload fits comfortably in a URL hash, pass it directly for instant cross-origin opening
 	const targetUrl = encoded.length < 14000 ? `${base}#import=${encoded}` : `${base}#/${file.id}`;
-
 	const win = window.open(targetUrl, '_blank');
 
 	// Also relay via postMessage & BroadcastChannel once the new tab signals officify:ready
 	let bc: BroadcastChannel | null = null;
+
 	if (typeof BroadcastChannel !== 'undefined') {
 		bc = new BroadcastChannel('officify-bridge');
 		bc.onmessage = (event) => {
 			if (event.data?.type === 'officify:ready') {
-				bc?.postMessage({ type: 'officify:open-file', file });
+				bc?.postMessage({ file, type: 'officify:open-file' });
 			}
 		};
 	}
@@ -91,12 +106,13 @@ export function openEditorInNewTab(slug: EditorSlug, file?: OfficeFile): void {
 	const onMsg = (event: MessageEvent) => {
 		if (event.data?.type === 'officify:ready') {
 			try {
-				win?.postMessage({ type: 'officify:open-file', file }, '*');
+				win?.postMessage({ file, type: 'officify:open-file' }, '*');
 			} catch {}
 			window.removeEventListener('message', onMsg);
 			bc?.close();
 		}
 	};
+
 	window.addEventListener('message', onMsg);
 
 	setTimeout(() => {

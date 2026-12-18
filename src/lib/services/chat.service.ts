@@ -1,11 +1,3 @@
-import { buildCompactionInstruction } from '$lib/neuria/context-compaction';
-import {
-	buildOnlineCopilotMessage,
-	isOnlineCopilotModel,
-	ONLINE_COPILOT_MODEL_ID,
-	requestOnlineCopilot
-} from '$lib/neuria/online-copilot';
-import { steerMessages } from '$lib/officify/from-chat';
 import { settingsStore } from '../stores/settings.svelte';
 import { capImageDataURLSize } from '../utils/cap-img-size';
 import {
@@ -34,6 +26,14 @@ import {
 	ReasoningFormat,
 	StreamConnectionState
 } from '$lib/enums';
+import { buildCompactionInstruction } from '$lib/neuria/context-compaction';
+import {
+	buildOnlineCopilotMessage,
+	isOnlineCopilotModel,
+	ONLINE_COPILOT_MODEL_ID,
+	requestOnlineCopilot
+} from '$lib/neuria/online-copilot';
+import { steerMessages } from '$lib/officify/from-chat';
 import { modelsStore } from '$lib/stores/models.svelte';
 import type {
 	AudioInputFormat,
@@ -228,6 +228,7 @@ export class ChatService {
 		// Neuria: inject silent #context!#& compaction instruction when switching models or every 5 turns
 		if (options.x_neuria_compaction?.needed) {
 			const lastUserIdx = normalizedMessages.map((m) => m.role).lastIndexOf(MessageRole.USER);
+
 			if (lastUserIdx >= 0) {
 				const note =
 					'\n\n' +
@@ -236,10 +237,11 @@ export class ChatService {
 						options.x_neuria_compaction.previousContext
 					);
 				const target = normalizedMessages[lastUserIdx];
+
 				if (typeof target.content === 'string') {
 					target.content = target.content + note;
 				} else if (Array.isArray(target.content)) {
-					target.content = [...target.content, { type: ContentPartType.TEXT, text: note }];
+					target.content = [...target.content, { text: note, type: ContentPartType.TEXT }];
 				}
 			}
 		}
@@ -302,6 +304,7 @@ export class ChatService {
 		if (options.model) {
 			requestBody.model = options.model;
 		}
+
 		if (options.x_neuria_session) {
 			requestBody.x_neuria_session = options.x_neuria_session;
 		}
@@ -1034,15 +1037,19 @@ export class ChatService {
 
 							let parsed: (ApiChatCompletionStreamChunk & { error?: { message?: string } }) | null =
 								null;
+
 							try {
 								parsed = JSON.parse(data);
 							} catch (e) {
 								console.error('Error parsing JSON chunk:', e);
+
 								continue;
 							}
+
 							if (parsed?.error?.message) {
 								throw new Error(parsed.error.message);
 							}
+
 							if (!parsed) continue;
 
 							{
@@ -1080,6 +1087,7 @@ export class ChatService {
 								if (parsed.x_neuria?.replace !== undefined) {
 									finalizeOpenToolCallBatch();
 									aggregatedContent = parsed.x_neuria.replace;
+
 									if (!abortSignal?.aborted) {
 										onReplace?.(aggregatedContent);
 									}

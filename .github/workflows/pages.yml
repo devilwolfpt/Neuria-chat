@@ -15,7 +15,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  package-rust:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install --no-audit --no-fund
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Package Rust Windows bridge download
+        run: node scripts/package-neuria-bridge-rust.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neuria-bridge-rust
+          path: static/downloads/bridge/Neuria-Bridge-Rust.exe
+          if-no-files-found: error
+
   build:
+    needs: package-rust
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +68,11 @@ jobs:
 
       - name: Package Windows bridge download
         run: node scripts/package-neuria-bridge.mjs
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: neuria-bridge-rust
+          path: static/downloads/bridge
 
       - name: Package Android bridge APK
         run: node scripts/package-neuria-mobile.mjs

@@ -16,13 +16,15 @@ export interface GgufStatus {
 async function call<T>(route: string, init?: RequestInit): Promise<T> {
 	const res = await fetch(`${base}/officify/gguf${route}`, init);
 	const body = await res.json().catch(() => ({}));
+
 	if (!res.ok) throw new Error(body?.error?.message ?? `Erro ${res.status}`);
+
 	return body as T;
 }
 const post = (route: string, data?: unknown): RequestInit => ({
-	method: 'POST',
+	body: JSON.stringify(data ?? {}),
 	headers: { 'Content-Type': 'application/json' },
-	body: JSON.stringify(data ?? {})
+	method: 'POST'
 });
 
 export const ggufStatus = () => call<GgufStatus>('');

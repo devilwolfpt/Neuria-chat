@@ -28,25 +28,25 @@ export const KINDS: Record<
 	{ label: string; newLabel: string; icon: string; color: string; ext: string }
 > = {
 	doc: {
-		label: 'Documento',
-		newLabel: 'Novo documento',
-		icon: `${base}/officify/doc.png`,
 		color: '#00a2e8',
-		ext: 'docx'
+		ext: 'docx',
+		icon: `${base}/officify/doc.png`,
+		label: 'Documento',
+		newLabel: 'Novo documento'
 	},
 	sheet: {
-		label: 'Folha de cálculo',
-		newLabel: 'Nova folha de cálculo',
-		icon: `${base}/officify/sheet.png`,
 		color: '#22b14c',
-		ext: 'xlsx'
+		ext: 'xlsx',
+		icon: `${base}/officify/sheet.png`,
+		label: 'Folha de cálculo',
+		newLabel: 'Nova folha de cálculo'
 	},
 	slides: {
-		label: 'Apresentação',
-		newLabel: 'Nova apresentação',
-		icon: `${base}/officify/slides.png`,
 		color: '#ff7f27',
-		ext: 'pptx'
+		ext: 'pptx',
+		icon: `${base}/officify/slides.png`,
+		label: 'Apresentação',
+		newLabel: 'Nova apresentação'
 	}
 };
 
@@ -61,9 +61,11 @@ const db = new OfficifyDb();
 
 function defaultContent(kind: OfficeKind): unknown {
 	if (kind === 'doc') return '<h1>Documento sem título</h1><p><br></p>';
+
 	if (kind === 'sheet') return { cells: {} } satisfies SheetContent;
+
 	return {
-		slides: [{ title: 'Título da apresentação', bullets: ['Subtítulo'] }]
+		slides: [{ bullets: ['Subtítulo'], title: 'Título da apresentação' }]
 	} satisfies SlidesContent;
 }
 
@@ -78,15 +80,17 @@ class OfficeFiles {
 	async create(kind: OfficeKind, title?: string, content?: unknown) {
 		const now = Date.now();
 		const file: OfficeFile = {
-			id: crypto.randomUUID(),
-			kind,
-			title: title ?? `${KINDS[kind].label} sem título`,
 			content: content ?? defaultContent(kind),
 			created: now,
-			modified: now
+			id: crypto.randomUUID(),
+			kind,
+			modified: now,
+			title: title ?? `${KINDS[kind].label} sem título`
 		};
+
 		await db.files.add(file);
 		await this.refresh();
+
 		return file;
 	}
 	get(id: string) {
@@ -97,13 +101,16 @@ class OfficeFiles {
 		await this.refresh();
 	}
 	async exportAll() {
-		return JSON.stringify({ app: 'Officify', version: 1, files: await db.files.toArray() });
+		return JSON.stringify({ app: 'Officify', files: await db.files.toArray(), version: 1 });
 	}
 	async importAll(json: string) {
 		const data = JSON.parse(json);
+
 		if (data?.app !== 'Officify' || !Array.isArray(data.files)) throw new Error('Ficheiro de cópia inválido');
+
 		await db.files.bulkPut(data.files);
 		await this.refresh();
+
 		return data.files.length as number;
 	}
 	async clear() {

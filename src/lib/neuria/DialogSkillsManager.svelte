@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Check, Plus, Sparkles, Trash2, X } from '@lucide/svelte';
 	import { skillsStore } from './skills.svelte';
+	import { Check, Plus, Sparkles, Trash2, X } from '@lucide/svelte';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -10,7 +10,9 @@
 
 	function createSkill(e: Event) {
 		e.preventDefault();
+
 		if (!newTitle.trim() || !newContent.trim()) return;
+
 		skillsStore.addCustom(newTitle, newContent);
 		newTitle = '';
 		newContent = '';

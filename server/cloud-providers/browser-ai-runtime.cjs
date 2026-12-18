@@ -4,7 +4,6 @@ const fs = require('fs');
 const path = require('path');
 const { loadModule } = require('./resolve-dep.cjs');
 const { chromium } = loadModule('playwright-core');
-
 const CHROME_CANDIDATES = [
   process.env.AW_CHROME_PATH,
   path.join(process.env.PROGRAMFILES || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
@@ -22,22 +21,27 @@ async function launchAnonymousBrowserContext(provider) {
   if (!['google', 'gemini', 'chatgpt'].includes(provider)) {
     throw new Error('Fornecedor de IA não suportado.');
   }
+
   const executablePath = browserExecutable();
+
   if (!executablePath) {
     throw new Error('Não encontrei o Chrome ou Edge. Define AW_CHROME_PATH com o caminho do browser.');
   }
+
   const browser = await chromium.launch({
+    args: ['--no-first-run', '--no-default-browser-check'],
     executablePath,
     headless: true,
-    args: ['--no-first-run', '--no-default-browser-check'],
   });
+
   try {
     return await browser.newContext({
-      viewport: { width: 1365, height: 900 },
       locale: 'pt-PT',
+      viewport: { height: 900, width: 1365 },
     });
   } catch (error) {
     await browser.close();
+
     throw error;
   }
 }
