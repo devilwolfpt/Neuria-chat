@@ -359,7 +359,7 @@
 	<ServerLoadingSplash />
 {:else}
 	<div
-		class="chat-screen flex min-h-[calc(100dvh-1rem)] min-w-0 grow flex-col px-3 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(var(--chat-form-height,8rem)+env(safe-area-inset-bottom)+2.5rem)] md:min-h-full md:px-4 md:py-0 md:pb-4"
+		class="chat-screen flex min-h-[calc(100dvh-1rem)] min-w-0 grow flex-col px-3 pt-[calc(3rem+env(safe-area-inset-top))] md:min-h-full md:px-4 md:pt-0"
 		style:--chat-form-bottom-position={chatFormBottomPosition}
 		ondragenter={dragAndDrop.dragHandlers.dragenter}
 		ondragleave={dragAndDrop.dragHandlers.dragleave}
@@ -443,6 +443,12 @@
 />
 
 <style>
+	.chat-screen {
+		padding-bottom: calc(
+			var(--chat-form-height, 8rem) + var(--chat-form-bottom-position, 0.5rem) + 2rem
+		);
+	}
+
 	@media (min-width: 768px) {
 		.chat-screen {
 			padding-bottom: calc(
